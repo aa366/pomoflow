@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Download, Trash2 } from "lucide-react-native";
-import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { AppHeader } from "../../components/ui/AppHeader";
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { DurationStepper, type DurationName } from "../../components/settings/DurationStepper";
 import { SettingToggle } from "../../components/settings/SettingToggle";
 import { accents, useAppTheme } from "../../theme/theme";
@@ -14,20 +13,21 @@ import { useAppStore } from "../../store/appStore";
 type Preference = "Notifications" | "Keep Screen Awake" | "Auto-start Breaks";
 
 const durationLimits: Record<DurationName, { min: number; max: number; step: number }> = {
-  Work: { min: 5, max: 180, step: 5 },
+  Focus: { min: 5, max: 180, step: 5 },
   "Short Break": { min: 1, max: 60, step: 1 },
   "Long Break": { min: 5, max: 60, step: 5 },
 };
 
 export default function Settings() {
   const { name, colors } = useAppTheme();
-  const { sessionTypes, logs, addSessionType, removeSessionType } = useAppData();
+  const { managedTypes, logs, addSessionType, removeSessionType } = useAppData();
   const durations = useAppStore((state) => state.durations);
   const setDuration = useAppStore((state) => state.setDuration);
   const setTheme = useAppStore((state) => state.setTheme);
   const [typeModal, setTypeModal] = useState(false);
   const [typeName, setTypeName] = useState("");
   const [typeColor, setTypeColor] = useState(accents.study);
+  const [typeHex, setTypeHex] = useState("#6366F1");
   const [typeError, setTypeError] = useState("");
   const [preferences, setPreferences] = useState<Record<Preference, boolean>>({
     Notifications: true,
@@ -55,7 +55,7 @@ export default function Settings() {
     try {
       const header = "Date,Type,Hours,Note";
       const rows = logs.map((entry) => {
-        const type = sessionTypes.find((item) => item.id === entry.typeId)?.name ?? "Other";
+        const type = managedTypes.find((item) => item.id === entry.typeId)?.name ?? "General";
         const note = entry.note.replace(/"/g, '""');
         return `"${entry.date}","${type}",${entry.hours},"${note}"`;
       });
@@ -79,26 +79,43 @@ export default function Settings() {
       setTypeError("Enter a session type name.");
       return;
     }
-    if (sessionTypes.some((item) => item.name.toLowerCase() === cleanName.toLowerCase())) {
+    if (cleanName.toLowerCase() === "general") {
+      setTypeError("General is reserved as the fallback type.");
+      return;
+    }
+    if (managedTypes.some((item) => item.name.toLowerCase() === cleanName.toLowerCase())) {
       setTypeError("That session type already exists.");
+      return;
+    }
+    if (!/^#[0-9A-Fa-f]{6}$/.test(typeHex)) {
+      setTypeError("Enter a 6-digit hex color, for example #6366F1.");
       return;
     }
     addSessionType({
       id: `custom-${Date.now()}`,
       name: cleanName,
-      color: typeColor,
+      color: typeHex.toUpperCase(),
       isRest: false,
     });
     setTypeName("");
     setTypeColor(accents.study);
+    setTypeHex("#6366F1");
     setTypeError("");
     setTypeModal(false);
   }
 
   return (
-    <ScrollView className="flex-1" style={{ backgroundColor: colors.surface }}>
-      {/* Settings Screen - Shared app header */}
-      <AppHeader />
+    <KeyboardAvoidingView
+      className="flex-1"
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      style={{ backgroundColor: colors.surface }}
+    >
+    <ScrollView
+      className="flex-1"
+      style={{ backgroundColor: colors.surface }}
+      keyboardDismissMode="interactive"
+      keyboardShouldPersistTaps="handled"
+    >
       <View className="px-5 pb-24">
         {/* Settings Screen - Title */}
         <Text className="mb-4 text-[28px] font-bold" style={{ color: colors.text }}>Settings</Text>
@@ -128,12 +145,24 @@ export default function Settings() {
           </Pressable>
         </View>
         <View className="mb-5 overflow-hidden rounded-2xl border" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
-          {sessionTypes.map((item) => (
+          {managedTypes.map((item) => (
             <View key={item.id} className="h-14 flex-row items-center border-b px-4" style={{ borderColor: colors.outline }}>
               <View className="mr-3 h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />
-              <Text className="flex-1 text-sm" style={{ color: colors.text }}>{item.name}</Text>
-              {!["work", "study", "reading", "coding", "rest"].includes(item.id) ? (
-                <Pressable accessibilityRole="button" accessibilityLabel={`Delete ${item.name}`} onPress={() => removeSessionType(item.id)} className="h-11 w-11 items-center justify-center">
+              <Text className="flex-1 text-sm" numberOfLines={1} ellipsizeMode="tail" style={{ color: colors.text }}>{item.name}</Text>
+              {item.id !== "general" ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete ${item.name}`}
+                  onPress={() => Alert.alert(
+                    "Delete session type",
+                    `Delete "${item.name}"? Existing sessions will move to General.`,
+                    [
+                      { text: "Cancel", style: "cancel" },
+                      { text: "Delete", style: "destructive", onPress: () => removeSessionType(item.id) },
+                    ],
+                  )}
+                  className="h-11 w-11 items-center justify-center"
+                >
                   <Trash2 size={18} color="#F87171" />
                 </Pressable>
               ) : null}
@@ -189,6 +218,10 @@ export default function Settings() {
 
       {/* Settings Screen - Add session type modal */}
       <Modal transparent visible={typeModal} animationType="fade" onRequestClose={() => setTypeModal(false)}>
+        <KeyboardAvoidingView
+          className="flex-1"
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setTypeModal(false)}>
           <Pressable className="rounded-t-3xl px-5 pb-8 pt-5" style={{ backgroundColor: colors.surface }} onPress={(event) => event.stopPropagation()}>
             <Text className="mb-4 text-xl font-bold" style={{ color: colors.text }}>Add Session Type</Text>
@@ -197,7 +230,7 @@ export default function Settings() {
               onChangeText={setTypeName}
               placeholder="Type name"
               placeholderTextColor={colors.muted}
-              maxLength={30}
+              maxLength={10}
               className="h-12 rounded-xl border px-3"
               style={{ borderColor: colors.outline, color: colors.text, backgroundColor: colors.container }}
             />
@@ -208,19 +241,37 @@ export default function Settings() {
                   key={color}
                   accessibilityRole="button"
                   accessibilityLabel={`Choose color ${color}`}
-                  onPress={() => setTypeColor(color)}
+                  onPress={() => {
+                    setTypeColor(color);
+                    setTypeHex(color);
+                  }}
                   className="h-11 w-11 items-center justify-center rounded-full border"
                   style={{ borderColor: typeColor === color ? colors.text : "transparent", backgroundColor: color }}
                 />
               ))}
             </View>
+            <TextInput
+              value={typeHex}
+              onChangeText={(value) => {
+                setTypeHex(value.toUpperCase());
+                if (/^#[0-9A-Fa-f]{6}$/.test(value)) setTypeColor(value.toUpperCase());
+              }}
+              autoCapitalize="characters"
+              maxLength={7}
+              placeholder="#6366F1"
+              placeholderTextColor={colors.muted}
+              className="mb-3 h-12 rounded-xl border px-3"
+              style={{ borderColor: colors.outline, color: colors.text, backgroundColor: colors.container }}
+            />
             {typeError ? <Text className="mb-2 text-xs" style={{ color: "#F87171" }}>{typeError}</Text> : null}
             <Pressable onPress={saveSessionType} className="h-12 items-center justify-center rounded-xl" style={{ backgroundColor: accents.amber }}>
               <Text className="font-bold" style={{ color: name === "dark" ? "#2A1700" : "#FFFFFF" }}>Add Type</Text>
             </Pressable>
           </Pressable>
         </Pressable>
+        </KeyboardAvoidingView>
       </Modal>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

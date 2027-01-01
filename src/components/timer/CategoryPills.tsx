@@ -40,7 +40,7 @@ export function CategoryPills({
             }}
           >
             <View className="mr-1.5 h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
-            <Text className="text-xs font-medium" style={{ color: active ? item.color : mutedColor }}>{item.name}</Text>
+            <Text className="max-w-[88px] text-xs font-medium" numberOfLines={1} ellipsizeMode="tail" style={{ color: active ? item.color : mutedColor }}>{item.name}</Text>
           </Pressable>
         );
       })}

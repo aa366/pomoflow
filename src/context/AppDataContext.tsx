@@ -4,16 +4,12 @@ import type { SessionType } from "../types/app";
 import type { TimerSession } from "../types/timer";
 import { initializeDatabase } from "../db/schema";
 import { getSessionTypes, addSessionType as addDbSessionType, removeSessionType as removeDbSessionType } from "../db/repositories/sessionTypes";
-import { getSessions, addSession } from "../db/repositories/sessions";
-
-const defaultSessions: TimerSession[] = [
-  { id: "focus", name: "Focus", minutes: 25, isBreak: false },
-  { id: "short-break", name: "Short Break", minutes: 5, isBreak: true },
-  { id: "long-break", name: "Long Break", minutes: 15, isBreak: true },
-];
+import { getSessions, addSession, removeSession } from "../db/repositories/sessions";
+import { useAppStore } from "../store/appStore";
 
 type AppDataContextValue = {
   sessionTypes: SessionType[];
+  managedTypes: SessionType[];
   timerSessions: TimerSession[];
   logs: SessionLogEntry[];
   addSessionType: (type: SessionType) => void;
@@ -21,19 +17,29 @@ type AppDataContextValue = {
   addTimerSession: (session: TimerSession) => void;
   removeTimerSession: (id: string) => void;
   addLog: (entry: SessionLogEntry) => void;
+  removeLog: (id: string) => void;
 };
 
 const AppDataContext = createContext<AppDataContextValue | null>(null);
 
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [sessionTypes, setSessionTypes] = useState<SessionType[]>([]);
-  const [timerSessions, setTimerSessions] = useState(defaultSessions);
+  const [managedTypes, setManagedTypes] = useState<SessionType[]>([]);
+  const durations = useAppStore((state) => state.durations);
+  const [customTimerSessions, setCustomTimerSessions] = useState<TimerSession[]>([]);
+  const timerSessions = useMemo<TimerSession[]>(() => [
+    { id: "focus", name: "Focus", minutes: durations.Focus, isBreak: false },
+    { id: "short-break", name: "Short Break", minutes: durations["Short Break"], isBreak: true },
+    { id: "long-break", name: "Long Break", minutes: durations["Long Break"], isBreak: true },
+    ...customTimerSessions,
+  ], [durations, customTimerSessions]);
   const [logs, setLogs] = useState<SessionLogEntry[]>([]);
 
   useEffect(() => {
     initializeDatabase();
     Promise.resolve().then(() => {
       setSessionTypes(getSessionTypes());
+      setManagedTypes(getSessionTypes(true));
       setLogs(getSessions());
     });
   }, []);
@@ -42,21 +48,29 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     sessionTypes,
     timerSessions,
     logs,
+    managedTypes,
     addSessionType: (type) => {
+      if (type.id === "general" || type.name.trim().toLowerCase() === "general") return;
       addDbSessionType(type);
       setSessionTypes(getSessionTypes());
+      setManagedTypes(getSessionTypes(true));
     },
     removeSessionType: (id) => {
       removeDbSessionType(id);
       setSessionTypes(getSessionTypes());
+      setManagedTypes(getSessionTypes(true));
     },
-    addTimerSession: (session) => setTimerSessions((current) => [...current, session]),
-    removeTimerSession: (id) => setTimerSessions((current) => current.filter((item) => item.id !== id)),
+    addTimerSession: (session) => setCustomTimerSessions((current) => [...current, session]),
+    removeTimerSession: (id) => setCustomTimerSessions((current) => current.filter((item) => item.id !== id)),
     addLog: (entry) => {
       addSession(entry);
       setLogs(getSessions());
     },
-  }), [sessionTypes, timerSessions, logs]);
+    removeLog: (id) => {
+      removeSession(id);
+      setLogs(getSessions());
+    },
+  }), [sessionTypes, managedTypes, timerSessions, logs]);
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
 }

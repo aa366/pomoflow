@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import { AppHeader } from "../../components/ui/AppHeader";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { CategoryPills } from "../../components/timer/CategoryPills";
 import { TimerControls } from "../../components/timer/TimerControls";
 import { TimerModal } from "../../components/timer/TimerModal";
@@ -9,6 +8,9 @@ import { useTimer } from "../../hooks/useTimer";
 import { accents, useAppTheme } from "../../theme/theme";
 import type { SessionCategory, TimerSession } from "../../types/timer";
 import { useAppData } from "../../context/AppDataContext";
+import { getPeriodStats } from "../../db/repositories/sessionStats";
+import { format } from "date-fns";
+import { useTimerStore } from "../../store/timerStore";
 
 export default function Timer() {
   const { colors, name: themeName } = useAppTheme();
@@ -17,15 +19,25 @@ export default function Timer() {
   const categories: SessionCategory[] = sessionTypes.map((type) => ({ name: type.name, color: type.color }));
   const [category, setCategory] = useState<SessionCategory>(categories[0]);
   const activeCategory = categories.find((item) => item.name === category.name) ?? categories[0];
-  const [note, setNote] = useState("");
+  const note = useTimerStore((state) => state.draftNote);
+  const setDraftNote = useTimerStore((state) => state.setDraftNote);
   const [modal, setModal] = useState<"closed" | "sessions" | "create">("closed");
   const [name, setName] = useState("");
   const [hoursText, setHoursText] = useState("0");
   const [minutesText, setMinutesText] = useState("25");
   const [secondsText, setSecondsText] = useState("0");
+  const [noteModal, setNoteModal] = useState(false);
+  const [noteDraft, setNoteDraft] = useState("");
   const [error, setError] = useState("");
 
   const accent = timer.selected.isBreak ? accents.teal : accents.amber;
+  const todayKey = format(new Date(), "yyyy-MM-dd");
+  const todayStats = getPeriodStats(todayKey, todayKey);
+  const formatTotals = (seconds: number) => {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.round((seconds % 3600) / 60);
+    return `${hours}h ${minutes}m`;
+  };
 
   function createSession() {
     const sessionName = name.trim();
@@ -75,12 +87,23 @@ export default function Timer() {
   }
 
   return (
-    <ScrollView className="flex-1" style={{ backgroundColor: colors.surface }}>
-      {/* Timer Screen - Shared app header */}
-      <AppHeader />
-      <View className="px-5 pb-6">
+    <KeyboardAvoidingView
+      className="flex-1"
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 64 : 0}
+      style={{ backgroundColor: colors.surface }}
+    >
+    <ScrollView
+      className="flex-1"
+      style={{ backgroundColor: colors.surface }}
+      automaticallyAdjustKeyboardInsets
+      keyboardDismissMode="interactive"
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ paddingBottom: 24 }}
+    >
+      <View className="px-5 pb-3">
         {/* Timer Screen - Session and category selectors */}
-        <View className="items-center gap-3">
+        <View className="items-center gap-2">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Choose a session"
@@ -89,12 +112,12 @@ export default function Timer() {
             style={{ backgroundColor: colors.container, borderColor: colors.outline }}
           >
             <View className="mr-2 h-2 w-2 rounded-full" style={{ backgroundColor: accent }} />
-            <Text className="text-sm font-semibold" style={{ color: colors.text }}>{timer.selected.name}</Text>
+            <Text className="max-w-[180px] text-sm font-semibold" numberOfLines={1} ellipsizeMode="tail" style={{ color: colors.text }}>{timer.selected.name}</Text>
           </Pressable>
 
           <CategoryPills
             categories={categories}
-            selectedName={activeCategory?.name ?? "Work"}
+            selectedName={activeCategory?.name ?? "Focus"}
             onSelect={setCategory}
             onCreate={() => setModal("create")}
             containerColor={colors.container}
@@ -105,7 +128,7 @@ export default function Timer() {
         </View>
 
         {/* Timer Screen - Circular progress ring */}
-        <View className="mt-7 items-center">
+        <View className="mt-1 items-center">
           <TimerRing
             secondsLeft={timer.secondsLeft}
             durationSeconds={timer.selected.minutes * 60}
@@ -113,12 +136,12 @@ export default function Timer() {
             track={colors.outline}
             text={colors.text}
             muted={colors.muted}
-            label={`${timer.selected.isBreak ? "Rest" : "Focus"} ${activeCategory?.name ?? "Work"}`}
+            label={`${timer.selected.isBreak ? "Rest" : "Focus"} ${activeCategory?.name ?? "Focus"}`}
           />
         </View>
 
         {/* Timer Screen - Controls and session note */}
-        <View className="mt-5 items-center">
+        <View className="mt-1 items-center">
           <TimerControls
             isRunning={timer.isRunning}
             accent={accent}
@@ -131,25 +154,33 @@ export default function Timer() {
             onSkip={timer.skip}
           />
 
-          <View className="mt-5 h-12 w-full flex-row items-center rounded-full border px-4" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
-            <TextInput
-              value={note}
-              onChangeText={setNote}
-              placeholder="Add session note..."
-              placeholderTextColor={colors.muted}
-              className="flex-1 text-sm"
-              style={{ color: colors.text }}
-              maxLength={500}
-            />
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Edit session note"
+            onPress={() => {
+              setNoteDraft(note);
+              setNoteModal(true);
+            }}
+            className="mt-2 min-h-12 w-full justify-center rounded-2xl border px-4 py-2"
+            style={{ borderColor: colors.outline, backgroundColor: colors.container }}
+          >
+            <Text
+              numberOfLines={2}
+              ellipsizeMode="tail"
+              className="text-sm"
+              style={{ color: note ? colors.text : colors.muted }}
+            >
+              {note || "Add session note..."}
+            </Text>
+          </Pressable>
           {/* Timer Screen - Daily worked and rested totals */}
-          <View className="mt-5 w-full flex-row items-center justify-around rounded-2xl border px-4 py-4" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
+          <View className="mt-4 w-full flex-row items-center justify-around rounded-2xl border px-4 py-2" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
             <Text className="text-sm" style={{ color: colors.muted }}>
-              Worked  <Text className="font-semibold tabular-nums" style={{ color: colors.text }}>3h 20m</Text>
+              Worked  <Text className="font-semibold tabular-nums" style={{ color: colors.text }}>{formatTotals(todayStats.workedSeconds)}</Text>
             </Text>
             <Text className="text-lg font-semibold" style={{ color: colors.outline }}>|</Text>
             <Text className="text-sm" style={{ color: colors.muted }}>
-              Rested  <Text className="font-semibold tabular-nums" style={{ color: colors.text }}>45m</Text>
+              Rested  <Text className="font-semibold tabular-nums" style={{ color: colors.text }}>{formatTotals(todayStats.restSeconds)}</Text>
             </Text>
           </View>
         </View>
@@ -183,6 +214,58 @@ export default function Timer() {
         sessionTypes={sessionTypes}
         onCreateType={addSessionType}
       />
+
+      <Modal transparent visible={noteModal} animationType="fade" onRequestClose={() => setNoteModal(false)}>
+        <KeyboardAvoidingView
+          className="flex-1"
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+        >
+          <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setNoteModal(false)}>
+            <Pressable
+              accessibilityViewIsModal
+              className="rounded-t-3xl px-5 pb-8 pt-5"
+              style={{ backgroundColor: colors.surface }}
+              onPress={(event) => event.stopPropagation()}
+            >
+              <Text className="mb-3 text-xl font-bold" style={{ color: colors.text }}>Session Note</Text>
+              <TextInput
+                value={noteDraft}
+                onChangeText={setNoteDraft}
+                autoFocus
+                placeholder="Write a session note..."
+                placeholderTextColor={colors.muted}
+                multiline
+                maxLength={500}
+                textAlignVertical="top"
+                className="min-h-[120px] rounded-xl border px-3 py-3 text-sm"
+                style={{ borderColor: colors.outline, color: colors.text, backgroundColor: colors.container }}
+              />
+              <View className="mt-4 flex-row gap-3">
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setNoteModal(false)}
+                  className="h-12 flex-1 items-center justify-center rounded-xl border"
+                  style={{ borderColor: colors.outline }}
+                >
+                  <Text style={{ color: colors.text }}>Cancel</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setDraftNote(noteDraft);
+                    setNoteModal(false);
+                  }}
+                  className="h-12 flex-1 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: accents.amber }}
+                >
+                  <Text className="font-bold" style={{ color: themeName === "dark" ? "#2A1700" : "#FFFFFF" }}>Save Note</Text>
+                </Pressable>
+              </View>
+            </Pressable>
+          </Pressable>
+        </KeyboardAvoidingView>
+      </Modal>
     </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

@@ -2,7 +2,7 @@ import { Minus, Plus } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 import { accents } from "../../theme/theme";
 
-export type DurationName = "Work" | "Short Break" | "Long Break";
+export type DurationName = "Focus" | "Short Break" | "Long Break";
 
 type DurationStepperProps = {
   name: DurationName;
@@ -30,7 +30,7 @@ export function DurationStepper({
         <Pressable accessibilityRole="button" accessibilityLabel={`Decrease ${name} duration`} onPress={onDecrease} className="h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: elevatedColor }}>
           <Minus size={18} color={textColor} />
         </Pressable>
-        <Text className="w-[60px] text-center text-sm font-semibold tabular-nums" style={{ color: name === "Work" ? accents.amber : accents.teal }}>{value} min</Text>
+        <Text className="w-[60px] text-center text-sm font-semibold tabular-nums" style={{ color: name === "Focus" ? accents.amber : accents.teal }}>{value} min</Text>
         <Pressable accessibilityRole="button" accessibilityLabel={`Increase ${name} duration`} onPress={onIncrease} className="h-11 w-11 items-center justify-center rounded-full" style={{ backgroundColor: elevatedColor }}>
           <Plus size={18} color={textColor} />
         </Pressable>

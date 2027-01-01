@@ -48,9 +48,9 @@ export function SessionLogTable(props: SessionLogTableProps) {
             className="flex-row items-center border-b px-3 py-3"
             style={{ borderColor: props.outlineColor }}
           >
-            <View className="w-[62px]">
-              <View className="self-start rounded-full px-2 py-1" style={{ backgroundColor: `${color}26` }}>
-                <Text className="text-xs font-medium" style={{ color }}>{type?.name ?? "Other"}</Text>
+            <View className="w-[62px] pr-1">
+              <View className="max-w-[58px] self-start rounded-full px-2 py-1" style={{ backgroundColor: `${color}26` }}>
+                <Text className="text-xs font-medium" numberOfLines={1} ellipsizeMode="tail" style={{ color }}>{type?.name ?? "Other"}</Text>
               </View>
             </View>
             <Text className="w-[36px] text-xs" style={{ color: props.textColor }}>{formatDay(row.date)}</Text>

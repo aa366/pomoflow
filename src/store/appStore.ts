@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { ThemeName } from "../theme/theme";
 
-type DurationName = "Work" | "Short Break" | "Long Break";
+export type DurationName = "Focus" | "Short Break" | "Long Break";
 
 type AppState = {
   theme: ThemeName;
@@ -17,7 +17,7 @@ export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
       theme: "dark",
-      durations: { Work: 25, "Short Break": 5, "Long Break": 15 },
+      durations: { Focus: 25, "Short Break": 5, "Long Break": 15 },
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((state) => ({ theme: state.theme === "dark" ? "light" : "dark" })),
       setDuration: (name, value) => set((state) => ({
@@ -27,6 +27,19 @@ export const useAppStore = create<AppState>()(
     {
       name: "wenut-app-preferences",
       storage: createJSONStorage(() => AsyncStorage),
+      merge: (persisted, current) => {
+        const stored = persisted as Partial<AppState>;
+        const storedDurations = stored.durations as unknown as Record<string, number> | undefined;
+        return {
+          ...current,
+          ...stored,
+          durations: {
+            Focus: storedDurations?.Focus ?? storedDurations?.Work ?? current.durations.Focus,
+            "Short Break": storedDurations?.["Short Break"] ?? current.durations["Short Break"],
+            "Long Break": storedDurations?.["Long Break"] ?? current.durations["Long Break"],
+          },
+        };
+      },
     },
   ),
 );

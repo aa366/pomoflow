@@ -23,13 +23,18 @@ export function getSessions(): SessionLogEntry[] {
 }
 
 export function addSession(entry: SessionLogEntry) {
+  const type = database.getFirstSync<{ count: number }>(
+    "SELECT COUNT(*) AS count FROM session_types WHERE id = ?",
+    [entry.typeId],
+  );
+  const typeId = type?.count ? entry.typeId : "general";
   database.runSync(
     `INSERT OR REPLACE INTO sessions
       (id, type_id, mode, date_key, planned_seconds, actual_seconds, completed, note, source)
      VALUES (?, ?, ?, ?, ?, ?, 1, ?, 'manual')`,
     [
       entry.id,
-      entry.typeId,
+      typeId,
       "focus",
       entry.date,
       Math.round(entry.hours * 3600),

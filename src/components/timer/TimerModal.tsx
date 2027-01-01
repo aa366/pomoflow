@@ -1,4 +1,4 @@
-import { Alert, Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useState } from "react";
 import { Trash2 } from "lucide-react-native";
 import type { TimerSession } from "../../types/timer";
@@ -36,6 +36,7 @@ export function TimerModal(props: TimerModalProps) {
   const [typeName, setTypeName] = useState("");
   const [typeError, setTypeError] = useState("");
   const [typeColor, setTypeColor] = useState(accents.study);
+  const [typeHex, setTypeHex] = useState("#6366F1");
 
   if (props.mode === "closed") return null;
 
@@ -56,23 +57,37 @@ export function TimerModal(props: TimerModalProps) {
       setTypeError("Enter a session type name.");
       return;
     }
+    if (name.toLowerCase() === "general") {
+      setTypeError("General is reserved as the fallback type.");
+      return;
+    }
     if (props.sessionTypes.some((type) => type.name.toLowerCase() === name.toLowerCase())) {
       setTypeError("That session type already exists.");
+      return;
+    }
+    const hex = typeHex.trim();
+    if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) {
+      setTypeError("Enter a 6-digit hex color, for example #6366F1.");
       return;
     }
     props.onCreateType({
       id: `custom-${Date.now()}`,
       name,
-      color: typeColor,
+      color: hex.toUpperCase(),
       isRest: false,
     });
     setTypeName("");
     setTypeError("");
+    setTypeHex("#6366F1");
     props.onClose();
   }
 
   return (
     <Modal transparent visible animationType="fade" onRequestClose={props.onClose}>
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
       <Pressable className="flex-1 items-center justify-center bg-black/50 px-5" onPress={props.onClose}>
         <Pressable
           accessibilityViewIsModal
@@ -97,10 +112,10 @@ export function TimerModal(props: TimerModalProps) {
                       className="h-16 flex-1 flex-row items-center"
                     >
                       <View className="mr-3 h-2.5 w-2.5 rounded-full" style={{ backgroundColor: session.isBreak ? accents.teal : accents.amber }} />
-                      <Text className="flex-1 text-sm font-semibold" style={{ color: props.textColor }}>{session.name}</Text>
+                      <Text className="flex-1 text-sm font-semibold" numberOfLines={1} ellipsizeMode="tail" style={{ color: props.textColor }}>{session.name}</Text>
                       <Text className="mr-3 text-xs" style={{ color: props.mutedColor }}>{session.minutes} min</Text>
                     </Pressable>
-                    {props.sessions.length > 1 ? (
+                    {!["focus", "short-break", "long-break"].includes(session.id) ? (
                       <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={`Delete ${session.name}`}
@@ -142,6 +157,7 @@ export function TimerModal(props: TimerModalProps) {
                     onChangeText={props.onNameChange}
                     placeholder="Session name"
                     placeholderTextColor={props.mutedColor}
+                    maxLength={10}
                     className="h-12 rounded-xl border px-3"
                     style={{ borderColor: props.outlineColor, color: props.textColor, backgroundColor: props.containerColor }}
                   />
@@ -183,7 +199,7 @@ export function TimerModal(props: TimerModalProps) {
                     onChangeText={setTypeName}
                     placeholder="Type name"
                     placeholderTextColor={props.mutedColor}
-                    maxLength={30}
+                    maxLength={10}
                     className="h-12 rounded-xl border px-3"
                     style={{ borderColor: props.outlineColor, color: props.textColor, backgroundColor: props.containerColor }}
                   />
@@ -194,12 +210,28 @@ export function TimerModal(props: TimerModalProps) {
                         key={color}
                         accessibilityRole="button"
                         accessibilityLabel={`Choose color ${color}`}
-                        onPress={() => setTypeColor(color)}
+                        onPress={() => {
+                          setTypeColor(color);
+                          setTypeHex(color);
+                        }}
                         className="h-11 w-11 items-center justify-center rounded-full border"
                         style={{ borderColor: typeColor === color ? props.textColor : "transparent", backgroundColor: color }}
                       />
                     ))}
                   </View>
+                  <TextInput
+                    value={typeHex}
+                    onChangeText={(value) => {
+                      setTypeHex(value.toUpperCase());
+                      if (/^#[0-9A-Fa-f]{6}$/.test(value)) setTypeColor(value.toUpperCase());
+                    }}
+                    autoCapitalize="characters"
+                    maxLength={7}
+                    placeholder="#6366F1"
+                    placeholderTextColor={props.mutedColor}
+                    className="mb-3 h-12 rounded-xl border px-3"
+                    style={{ borderColor: props.outlineColor, color: props.textColor, backgroundColor: props.containerColor }}
+                  />
                   {typeError ? <Text className="mb-2 text-xs" style={{ color: "#DC2626" }}>{typeError}</Text> : null}
                   <Pressable accessibilityRole="button" onPress={saveType} className="h-12 items-center justify-center rounded-xl" style={{ backgroundColor: accents.amber }}>
                     <Text className="font-bold" style={{ color: props.onAccentText }}>Add Type</Text>
@@ -210,6 +242,7 @@ export function TimerModal(props: TimerModalProps) {
           )}
         </Pressable>
       </Pressable>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

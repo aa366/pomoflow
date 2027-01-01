@@ -1,8 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import BottomSheet from "@gorhom/bottom-sheet";
-import { CalendarDays, Plus } from "lucide-react-native";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
-import { AppHeader } from "../../components/ui/AppHeader";
+import { CalendarDays, Combine, Plus, Trash2 } from "lucide-react-native";
+import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SessionLogTable } from "../../components/log/SessionLogTable";
 import { useAppData } from "../../context/AppDataContext";
 import { accents, useAppTheme } from "../../theme/theme";
@@ -23,23 +22,25 @@ function toDateKey(date: Date) {
 
 export default function SessionLog() {
   const { colors, name: themeName } = useAppTheme();
-  const { logs, sessionTypes, addLog } = useAppData();
+  const { logs, sessionTypes, addLog, removeLog } = useAppData();
   const [period, setPeriod] = useState<Period>("Week");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedLog, setSelectedLog] = useState<SessionLogEntry | null>(null);
   const [periodModal, setPeriodModal] = useState(false);
   const manualSheetRef = useRef<BottomSheet>(null);
-  const [typeId, setTypeId] = useState("work");
+  const [typeId, setTypeId] = useState("focus");
   const [hoursText, setHoursText] = useState("1");
+  const [minutesText, setMinutesText] = useState("0");
   const [note, setNote] = useState("");
-  const [manualDate, setManualDate] = useState<"Today" | "Yesterday">("Today");
+  const [manualDate, setManualDate] = useState(new Date());
   const [error, setError] = useState("");
+  const [combineByDay, setCombineByDay] = useState(false);
 
   const visibleRows = useMemo(() => {
     const selected = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
     const selectedKey = toDateKey(selected);
 
-    return logs.filter((entry) => {
+    const periodRows = logs.filter((entry) => {
       const date = new Date(`${entry.date}T12:00:00`);
       if (period === "Day") return entry.date === selectedKey;
       if (period === "Year") return date.getFullYear() === selected.getFullYear();
@@ -47,30 +48,66 @@ export default function SessionLog() {
         return date.getFullYear() === selected.getFullYear() && date.getMonth() === selected.getMonth();
       }
       const weekStart = new Date(selected);
-      weekStart.setDate(selected.getDate() - ((selected.getDay() + 6) % 7));
       const weekEnd = new Date(weekStart);
       weekEnd.setDate(weekStart.getDate() + 6);
       return date >= weekStart && date <= weekEnd;
     });
-  }, [logs, period, selectedDate]);
+
+    if (!combineByDay) return periodRows;
+
+    const groups = new Map<string, SessionLogEntry[]>();
+    for (const row of periodRows) {
+      const rows = groups.get(row.date) ?? [];
+      rows.push(row);
+      groups.set(row.date, rows);
+    }
+
+    return [...groups.entries()].map(([date, rows]) => {
+      const typeCounts = new Map<string, number>();
+      for (const row of rows) {
+        typeCounts.set(row.typeId, (typeCounts.get(row.typeId) ?? 0) + 1);
+      }
+      const typeId = [...typeCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "general";
+      return {
+        id: `combined-view-${date}`,
+        date,
+        typeId,
+        hours: rows.reduce((sum, row) => sum + row.hours, 0),
+        note: rows.map((row) => row.note.trim()).filter(Boolean).join(" "),
+      };
+    });
+  }, [logs, period, selectedDate, combineByDay]);
 
   function saveManualLog() {
-    const hours = Number(hoursText);
-    if (!Number.isFinite(hours) || hours <= 0 || hours > 24) {
-      setError("Enter between 0.1 and 24 hours.");
+    if (sessionTypes.length === 0) {
+      setError("There is no session type to select.");
       return false;
     }
-    const date = new Date();
-    if (manualDate === "Yesterday") date.setDate(date.getDate() - 1);
+    const hours = Number(hoursText);
+    const minutes = Number(minutesText);
+    if (
+      !Number.isInteger(hours) || hours < 0 || hours > 24 ||
+      !Number.isInteger(minutes) || minutes < 0 || minutes > 59
+    ) {
+      setError("Use 0-24 hours and 0-59 minutes.");
+      return false;
+    }
+    const totalHours = hours + minutes / 60;
+    if (totalHours <= 0 || totalHours > 24) {
+      setError("Enter a duration greater than zero.");
+      return false;
+    }
 
     addLog({
       id: `manual-${Date.now()}`,
-      date: toDateKey(date),
+      date: toDateKey(manualDate),
       typeId,
-      hours,
+      hours: totalHours,
       note: note.trim(),
     });
     setHoursText("1");
+    setMinutesText("0");
+    setManualDate(new Date());
     setNote("");
     setError("");
     return true;
@@ -78,23 +115,36 @@ export default function SessionLog() {
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.surface }}>
-      {/* Log Screen - Shared app header and scrollable content */}
       <ScrollView>
-        <AppHeader />
         <View className="px-5 pb-24">
           {/* Log Screen - Session log title and period selector */}
           <View className="mb-4 flex-row items-center justify-between">
             <Text className="text-[28px] font-bold" style={{ color: colors.text }}>Session Log</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Log period: ${period}`}
-              onPress={() => setPeriodModal(true)}
-              className="h-11 flex-row items-center rounded-full border px-3"
-              style={{ borderColor: colors.outline, backgroundColor: colors.container }}
-            >
-              <CalendarDays size={15} color={colors.text} />
-              <Text className="ml-2 text-xs font-medium" style={{ color: colors.text }}>{period}</Text>
-            </Pressable>
+            <View className="flex-row items-center gap-2">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={combineByDay ? "Show separate sessions" : "Combine sessions by day"}
+                accessibilityState={{ selected: combineByDay }}
+                onPress={() => setCombineByDay((current) => !current)}
+                className="h-11 w-11 items-center justify-center rounded-full border"
+                style={{
+                  borderColor: combineByDay ? accents.amber : colors.outline,
+                  backgroundColor: combineByDay ? `${accents.amber}26` : colors.container,
+                }}
+              >
+                <Combine size={17} color={combineByDay ? accents.amber : colors.text} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Log period: ${period}`}
+                onPress={() => setPeriodModal(true)}
+                className="h-11 flex-row items-center rounded-full border px-3"
+                style={{ borderColor: colors.outline, backgroundColor: colors.container }}
+              >
+                <CalendarDays size={15} color={colors.text} />
+                <Text className="ml-2 text-xs font-medium" style={{ color: colors.text }}>{period}</Text>
+              </Pressable>
+            </View>
           </View>
 
           {/* Log Screen - Navigable period and date picker */}
@@ -182,6 +232,32 @@ export default function SessionLog() {
                 <View className="min-h-[72px] rounded-xl border p-3" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
                   <Text className="text-sm" style={{ color: colors.text }}>{selectedLog.note || "-"}</Text>
                 </View>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    const logId = selectedLog.id;
+                    Alert.alert(
+                      "Delete log",
+                      "Delete this session log? This cannot be undone.",
+                      [
+                        { text: "Cancel", style: "cancel" },
+                        {
+                          text: "Delete",
+                          style: "destructive",
+                          onPress: () => {
+                            removeLog(logId);
+                            setSelectedLog(null);
+                          },
+                        },
+                      ],
+                    );
+                  }}
+                  className="mt-4 h-12 flex-row items-center justify-center rounded-xl border"
+                  style={{ borderColor: "#F87171" }}
+                >
+                  <Trash2 size={18} color="#F87171" />
+                  <Text className="ml-2 font-semibold" style={{ color: "#F87171" }}>Delete Log</Text>
+                </Pressable>
               </>
             ) : null}
           </Pressable>
@@ -194,8 +270,9 @@ export default function SessionLog() {
         sessionTypes={sessionTypes}
         typeId={typeId}
         hoursText={hoursText}
+        minutesText={minutesText}
         note={note}
-        manualDate={manualDate}
+        selectedDate={manualDate}
         error={error}
         surfaceColor={colors.surface}
         containerColor={colors.container}
@@ -205,6 +282,7 @@ export default function SessionLog() {
         onAccentText={themeName === "dark" ? "#2A1700" : "#FFFFFF"}
         onTypeChange={setTypeId}
         onHoursChange={setHoursText}
+        onMinutesChange={setMinutesText}
         onNoteChange={setNote}
         onDateChange={setManualDate}
         onSave={() => {

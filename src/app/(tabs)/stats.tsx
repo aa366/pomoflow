@@ -1,16 +1,15 @@
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, format } from "date-fns";
-import { AppHeader } from "../../components/ui/AppHeader";
+import { startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, format, addDays } from "date-fns";
 import { KpiCards } from "../../components/statistics/KpiCards";
 import { TypeBreakdown } from "../../components/statistics/TypeBreakdown";
 import { WorkedRestedChart } from "../../components/statistics/WorkedRestedChart";
-import { getPeriodStats } from "../../db/repositories/sessionStats";
+import { getDailyStats, getPeriodStats } from "../../db/repositories/sessionStats";
 import { useAppData } from "../../context/AppDataContext";
 import { accents, useAppTheme } from "../../theme/theme";
 import { PeriodNavigator } from "../../components/ui/PeriodNavigator";
 
-const periods = ["Day", "Week", "Month"] as const;
+const periods = ["Day", "Week", "Month", "Year"] as const;
 type Period = (typeof periods)[number];
 
 function formatDuration(seconds: number) {
@@ -21,28 +20,36 @@ function formatDuration(seconds: number) {
 
 export default function Stats() {
   const { colors } = useAppTheme();
-  const { sessionTypes } = useAppData();
+  const { managedTypes } = useAppData();
   const [period, setPeriod] = useState<Period>("Week");
   const [selectedDate, setSelectedDate] = useState(new Date());
   const stats = useMemo(() => {
     const start = period === "Day"
       ? startOfDay(selectedDate)
       : period === "Week"
-        ? startOfWeek(selectedDate, { weekStartsOn: 1 })
-        : startOfMonth(selectedDate);
+        ? startOfDay(selectedDate)
+        : period === "Month"
+          ? startOfMonth(selectedDate)
+          : startOfYear(selectedDate);
     const end = period === "Day"
       ? endOfDay(selectedDate)
       : period === "Week"
-        ? endOfWeek(selectedDate, { weekStartsOn: 1 })
-        : endOfMonth(selectedDate);
-    return getPeriodStats(format(start, "yyyy-MM-dd"), format(end, "yyyy-MM-dd"));
+        ? endOfDay(addDays(selectedDate, 6))
+        : period === "Month"
+          ? endOfMonth(selectedDate)
+          : endOfYear(selectedDate);
+    return {
+      totals: getPeriodStats(format(start, "yyyy-MM-dd"), format(end, "yyyy-MM-dd")),
+      daily: getDailyStats(format(start, "yyyy-MM-dd"), format(end, "yyyy-MM-dd")),
+      startKey: format(start, "yyyy-MM-dd"),
+      endKey: format(end, "yyyy-MM-dd"),
+    };
   }, [period, selectedDate]);
-  const ratio = stats.restSeconds > 0 ? stats.workedSeconds / stats.restSeconds : 0;
+  const totals = stats.totals;
+  const ratio = totals.restSeconds > 0 ? totals.workedSeconds / totals.restSeconds : 0;
 
   return (
     <ScrollView className="flex-1" style={{ backgroundColor: colors.surface }}>
-      {/* Stats Screen - Shared app header */}
-      <AppHeader />
       <View className="px-5 pb-6">
         {/* Stats Screen - Title and period selector */}
         <Text className="mb-4 text-[28px] font-bold" style={{ color: colors.text }}>Statistics</Text>
@@ -76,9 +83,9 @@ export default function Stats() {
         {/* Stats Screen - KPI cards */}
         <KpiCards
           items={[
-            { label: "Total Worked", value: formatDuration(stats.workedSeconds), color: accents.amber },
-            { label: "Total Rested", value: formatDuration(stats.restSeconds), color: accents.teal },
-            { label: "Work / Rest", value: `${ratio.toFixed(1)} : 1`, color: colors.text },
+            { label: "Total Worked", value: formatDuration(totals.workedSeconds), color: accents.amber },
+            { label: "Total Rested", value: formatDuration(totals.restSeconds), color: accents.teal },
+            { label: "Focus / Rest", value: `${ratio.toFixed(1)} : 1`, color: colors.text },
           ]}
           containerColor={colors.container}
           outlineColor={colors.outline}
@@ -91,6 +98,11 @@ export default function Stats() {
           outlineColor={colors.outline}
           textColor={colors.text}
           mutedColor={colors.muted}
+          values={stats.daily}
+          period={period}
+          selectedDate={selectedDate}
+          typeValues={totals.byType}
+          sessionTypes={managedTypes}
         />
 
         {/* Stats Screen - Hours by type breakdown */}
@@ -100,8 +112,8 @@ export default function Stats() {
           outlineColor={colors.outline}
           textColor={colors.text}
           mutedColor={colors.muted}
-          values={stats.byType}
-          sessionTypes={sessionTypes}
+          values={totals.byType}
+          sessionTypes={managedTypes}
         />
       </View>
     </ScrollView>

@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { ChartNoAxesCombined, Settings, Timer, List } from "lucide-react-native";
+import { Text, View } from "react-native";
 import { useAppTheme } from "../../theme/theme";
 
 export default function Layout() {
@@ -9,14 +10,47 @@ export default function Layout() {
         <Tabs
             initialRouteName='timer'
             screenOptions={{
-                headerShown: false,
+                headerShown: true,
+                headerTitle: "",
+                headerTitleAlign: "left",
+                headerLeft: () => (
+                    <View className="ml-0">
+                        <Text
+                            className="text-xl"
+                            style={{ color: colors.text, fontFamily: "Outfit_600SemiBold" }}
+                        >
+                            Wenut
+                        </Text>
+                    </View>
+                ),
+                headerLeftContainerStyle: {
+                    paddingLeft: 20,
+                },
+                headerTitleStyle: {
+                    fontFamily: "Outfit_600SemiBold",
+                    fontSize: 20,
+                },
+                headerStyle: {
+                    backgroundColor: colors.surface,
+                },
+                headerShadowVisible: false,
+                headerTintColor: colors.text,
                 tabBarActiveTintColor: name === "dark" ? "#F59E0B" : "#B45309",
                 tabBarInactiveTintColor: colors.muted,
+                tabBarLabelStyle: {
+                    fontFamily: "Outfit_600SemiBold",
+                    fontSize: 11,
+                    marginBottom: 2,
+                },
                 tabBarStyle: {
-                    height: 60,
+                    height: 68,
                     margin: 0,
+                    marginBottom: 8,
+                    marginLeft: 0,
+                    marginRight: 0,
                     padding: 0,
-                    paddingTop: 10,
+                    paddingTop: 8,
+                    paddingBottom: 8,
                     backgroundColor: colors.container,
                     borderTopColor: colors.outline,
                 }
