@@ -1,0 +1,391 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timer — Wenut</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'focus-amber': '#F59E0B',
+        'focus-amber-soft': '#472A00',
+        'rest-teal': '#14B8A6',
+        'rest-teal-soft': '#003731',
+        'study-indigo': '#6366F1',
+        'study-indigo-soft': '#1E1B4B',
+        'coding-sky': '#38BDF8',
+        'coding-sky-soft': '#0C4A6E',
+        'reading-rose': '#FB7185',
+        'reading-rose-soft': '#4C0519',
+        'light-primary': '#B45309',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#0F766E',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#4F46E5',
+        'light-on-tertiary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#0F172A',
+        'light-surface-elevated': '#F1F5F9',
+        'light-on-surface-muted': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'dark-primary': '#F59E0B',
+        'dark-on-primary': '#2A1700',
+        'dark-secondary': '#14B8A6',
+        'dark-on-secondary': '#00201C',
+        'dark-tertiary': '#818CF8',
+        'dark-on-tertiary': '#0F172A',
+        'dark-surface': '#0F172A',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-container': '#1E293B',
+        'dark-on-surface-container': '#F8FAFC',
+        'dark-surface-elevated': '#283044',
+        'dark-on-surface-muted': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-error': '#F87171',
+        'dark-on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'timer-display': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'timer-display-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-light-surface dark:bg-dark-surface relative pb-[88px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Shared Top App Bar -->
+    <header class="flex items-center justify-between px-page-margin pt-gutter-lg pb-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-focus-amber" aria-hidden="true"></span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Wenut</span>
+      </div>
+      <button id="theme-toggle-btn" type="button" aria-label="Toggle light or dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" id="theme-toggle-icon">light_mode</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col justify-between px-page-margin gap-gutter-lg">
+
+      <!-- Mode Segmented Toggle + Category Pills -->
+      <section class="flex flex-col items-center gap-gutter-md" aria-label="Session configuration">
+        <!-- Segmented Toggle: Focus / Rest -->
+        <div role="tablist" aria-label="Session mode" class="grid grid-cols-2 p-gutter-xs rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline w-[220px]">
+          <button id="mode-focus" type="button" role="tab" aria-selected="true" class="py-gutter-sm px-gutter-md rounded-full bg-focus-amber-soft text-focus-amber font-label text-center transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Focus</span>
+          </button>
+          <button id="mode-rest" type="button" role="tab" aria-selected="false" class="py-gutter-sm px-gutter-md rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-center transition-colors duration-state-change">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Rest</span>
+          </button>
+        </div>
+
+        <!-- Category Pill Selector -->
+        <div id="category-pills" class="flex flex-wrap items-center justify-center gap-gutter-sm">
+          <!-- COMPONENT: chip-filter-selected -->
+          <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" data-category="Work" type="button" aria-pressed="true" class="cat-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-focus-amber-soft border border-focus-amber text-focus-amber font-label transition-colors duration-state-change ease-state-change">
+            <span class="w-2 h-2 rounded-full bg-focus-amber" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Work</span>
+          </button>
+
+          <!-- COMPONENT: chip-action -->
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-category="Study" type="button" aria-pressed="false" class="cat-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted font-label transition-colors duration-state-change ease-state-change">
+            <span class="w-2 h-2 rounded-full bg-study-indigo" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Study</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-category="Reading" type="button" aria-pressed="false" class="cat-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted font-label transition-colors duration-state-change ease-state-change">
+            <span class="w-2 h-2 rounded-full bg-reading-rose" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Reading</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" data-category="Coding" type="button" aria-pressed="false" class="cat-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted font-label transition-colors duration-state-change ease-state-change">
+            <span class="w-2 h-2 rounded-full bg-coding-sky" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Coding</span>
+          </button>
+
+          <button id="add-custom-cat" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-label transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Custom</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Centerpiece Circular SVG Progress Ring + Countdown Clock -->
+      <section class="flex flex-col items-center justify-center py-gutter-sm" aria-label="Active timer">
+        <div class="relative w-[248px] h-[248px] flex items-center justify-center">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 248 248" aria-hidden="true">
+            <circle cx="124" cy="124" r="108" fill="none" stroke="currentColor" stroke-width="10" class="text-light-outline dark:text-dark-outline opacity-40"></circle>
+            <circle id="timer-ring" cx="124" cy="124" r="108" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="678.58" stroke-dashoffset="169.65" class="text-focus-amber transition-colors duration-state-change" style="transform-box: fill-box; transform-origin: center;"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center gap-gutter-xs">
+            <span id="timer-clock" data-design-text-token="timer-display-mobile" class="font-display text-timer-display-mobile text-light-on-surface dark:text-dark-on-surface tabular-nums">25:00</span>
+            <span id="timer-session-label" data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Focus · Work</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls + Inline Session Note -->
+      <section class="flex flex-col items-center gap-gutter-lg" aria-label="Timer controls">
+        <div class="flex items-center justify-center gap-gutter-xl">
+          <!-- COMPONENT: button-icon (Reset) -->
+          <button id="btn-reset" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Reset timer" class="inline-flex items-center justify-center w-[48px] h-[48px] rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-amber">
+            <span class="material-symbols-outlined text-[22px]">replay</span>
+          </button>
+
+          <!-- COMPONENT: button-icon-hero (Play/Pause) -->
+          <button id="btn-play-pause" data-component-id="button-icon-hero" data-component-type="button" data-component-variant="icon" type="button" aria-label="Start focus timer" class="inline-flex items-center justify-center w-[68px] h-[68px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-transform duration-state-change ease-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-amber">
+            <span id="play-pause-icon" class="material-symbols-outlined text-[32px]" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+          </button>
+
+          <!-- COMPONENT: button-icon (Skip) -->
+          <button id="btn-skip" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Skip to next session" class="inline-flex items-center justify-center w-[48px] h-[48px] rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted transition-colors duration-state-change ease-state-change hover:text-light-on-surface dark:hover:text-dark-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-amber">
+            <span class="material-symbols-outlined text-[22px]">skip_next</span>
+          </button>
+        </div>
+
+        <!-- Compact Inline Session Note Input -->
+        <div class="w-full">
+          <label for="session-note-input" class="sr-only">Add session note</label>
+          <div class="flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true">edit_note</span>
+            <input id="session-note-input" type="text" placeholder="Add session note..." class="w-full bg-transparent border-0 p-0 text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted focus:ring-0">
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Summary Strip -->
+      <section aria-label="Today&#39;s totals">
+        <div class="p-gutter-lg rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-2 h-2 rounded-full bg-focus-amber" aria-hidden="true"></span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Worked: <strong class="font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">3h 20m</strong>
+            </span>
+          </div>
+          <span class="text-light-outline dark:text-dark-outline" aria-hidden="true">|</span>
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-2 h-2 rounded-full bg-rest-teal" aria-hidden="true"></span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Rested: <strong class="font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums">45m</strong>
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation (4 tabs) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface-container dark:bg-dark-surface-container border-t border-light-outline dark:border-dark-outline px-gutter-sm py-gutter-sm">
+      <div class="grid grid-cols-4 items-center">
+        <a href="../timer/Timer.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-focus-amber">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">timer</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Timer</span>
+        </a>
+        <a href="../session-log/SessionLog.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">table_rows</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Log</span>
+        </a>
+        <a href="../statistics/Statistics.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">bar_chart</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Stats</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">settings</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const themeIcon = document.getElementById('theme-toggle-icon');
+
+      themeBtn.addEventListener('click', () => {
+        const isDark = htmlEl.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      });
+
+      const modeFocus = document.getElementById('mode-focus');
+      const modeRest = document.getElementById('mode-rest');
+      const timerRing = document.getElementById('timer-ring');
+      const timerClock = document.getElementById('timer-clock');
+      const timerLabel = document.getElementById('timer-session-label');
+      const playBtn = document.getElementById('btn-play-pause');
+      const playIcon = document.getElementById('play-pause-icon');
+      const resetBtn = document.getElementById('btn-reset');
+      const skipBtn = document.getElementById('btn-skip');
+      const catPills = document.querySelectorAll('.cat-pill');
+
+      let mode = 'Focus';
+      let category = 'Work';
+      let totalSeconds = 25 * 60;
+      let remainingSeconds = 25 * 60;
+      let intervalId = null;
+      const circumference = 678.58;
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function renderTimer() {
+        timerClock.textContent = formatTime(remainingSeconds);
+        const progress = remainingSeconds / totalSeconds;
+        timerRing.setAttribute('stroke-dashoffset', (circumference * (1 - progress)).toFixed(2));
+        timerLabel.textContent = mode === 'Focus' ? `Focus · ${category}` : 'Rest · Short Break';
+      }
+
+      function setMode(nextMode) {
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+          playIcon.textContent = 'play_arrow';
+        }
+        mode = nextMode;
+        totalSeconds = mode === 'Focus' ? 25 * 60 : 5 * 60;
+        remainingSeconds = totalSeconds;
+
+        if (mode === 'Focus') {
+          modeFocus.setAttribute('aria-selected', 'true');
+          modeFocus.className = 'py-gutter-sm px-gutter-md rounded-full bg-focus-amber-soft text-focus-amber font-label text-center transition-colors duration-state-change';
+          modeRest.setAttribute('aria-selected', 'false');
+          modeRest.className = 'py-gutter-sm px-gutter-md rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-center transition-colors duration-state-change';
+          timerRing.classList.remove('text-rest-teal');
+          timerRing.classList.add('text-focus-amber');
+          playBtn.classList.remove('bg-light-secondary', 'dark:bg-dark-secondary', 'text-light-on-secondary', 'dark:text-dark-on-secondary');
+          playBtn.classList.add('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+        } else {
+          modeRest.setAttribute('aria-selected', 'true');
+          modeRest.className = 'py-gutter-sm px-gutter-md rounded-full bg-rest-teal-soft text-rest-teal font-label text-center transition-colors duration-state-change';
+          modeFocus.setAttribute('aria-selected', 'false');
+          modeFocus.className = 'py-gutter-sm px-gutter-md rounded-full text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-center transition-colors duration-state-change';
+          timerRing.classList.remove('text-focus-amber');
+          timerRing.classList.add('text-rest-teal');
+          playBtn.classList.remove('bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary');
+          playBtn.classList.add('bg-light-secondary', 'dark:bg-dark-secondary', 'text-light-on-secondary', 'dark:text-dark-on-secondary');
+        }
+        renderTimer();
+      }
+
+      modeFocus.addEventListener('click', () => setMode('Focus'));
+      modeRest.addEventListener('click', () => setMode('Rest'));
+      skipBtn.addEventListener('click', () => setMode(mode === 'Focus' ? 'Rest' : 'Focus'));
+
+      resetBtn.addEventListener('click', () => {
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+          playIcon.textContent = 'play_arrow';
+        }
+        remainingSeconds = totalSeconds;
+        renderTimer();
+      });
+
+      playBtn.addEventListener('click', () => {
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+          playIcon.textContent = 'play_arrow';
+        } else {
+          playIcon.textContent = 'pause';
+          intervalId = setInterval(() => {
+            if (remainingSeconds > 0) {
+              remainingSeconds -= 1;
+              renderTimer();
+            } else {
+              clearInterval(intervalId);
+              intervalId = null;
+              playIcon.textContent = 'play_arrow';
+            }
+          }, 1000);
+        }
+      });
+
+      catPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          category = pill.dataset.category;
+          catPills.forEach((p) => {
+            const active = p === pill;
+            p.setAttribute('aria-pressed', active ? 'true' : 'false');
+            if (active) {
+              p.className = 'cat-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-focus-amber-soft border border-focus-amber text-focus-amber font-label transition-colors duration-state-change ease-state-change';
+            } else {
+              p.className = 'cat-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted font-label transition-colors duration-state-change ease-state-change';
+            }
+          });
+          renderTimer();
+        });
+      });
+
+      renderTimer();
+    })();
+  </script>
+
+
+</body></html>

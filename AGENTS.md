@@ -1,47 +1,137 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Agent Guidance
 
-## Expo has changed — do not trust your training data
+This repository is a mobile-first Expo application named **Pomoflow**. React Native and Expo/Expo Router conventions take priority over web assumptions.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Current implementation
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+- Expo SDK 57, React 19, React Native 0.86
+- Expo Router with the entry point in `src/app`
+- NativeWind 4 and Tailwind CSS 3 for utility styling
+- TypeScript with strict mode
+- `lucide-react-native` for icons
+- `react-native-gifted-charts` for chart primitives
+- Three tab screens: Timer, Statistics, and Settings
+- The Timer screen currently owns session selection, countdown state, custom session creation, and the progress chart
+- Sessions and custom session durations are currently in React state and are not persisted
+- `src/lib/time.ts` contains date/time formatting helpers
 
-## Commands
+Do not claim that SQLite, Zustand, notifications, persistent timers, or other persistence libraries exist until they are present in `package.json` and implemented.
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+## Before changing Expo or React Native code
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+1. Read `package.json` and use the installed Expo SDK major version.
+2. For installed Expo APIs, follow the versioned documentation for that SDK:
+   `https://docs.expo.dev/versions/v57.0.0/`
+3. For general Expo corrections or new APIs, use `https://docs.expo.dev/llms.txt`.
+4. Use `npx expo install <package>` for Expo-compatible dependencies.
+5. Use `npx expo lint` and `npx tsc --noEmit` after application changes.
+
+If Bun and `bun.lock` are present, use `bunx` for package CLI operations. Otherwise, use `npx`.
+
+## Project structure
+
+```text
+src/
+  app/                  Expo Router routes and layouts
+    _layout.tsx         Root navigator and global setup
+    index.tsx           Redirect into the tab navigator
+    (tabs)/             Bottom-tab routes
+      _layout.tsx
+      timer.tsx
+      statics.tsx       Current route name; rename only with a matching navigation update
+      settings.tsx
+  components/           Reusable UI; create feature folders when components grow
+    timer/              Timer-specific reusable components
+    ui/                 Shared buttons, cards, controls, sheets, and headers
+  lib/                  Pure helpers and integrations without route ownership
+  global.css            Tailwind/NativeWind directives
+assets/
+  design/               Design references and screenshots
+  images/               Expo and app imagery
 ```
 
-Run lint and typecheck before declaring any task done.
+Rules for structure:
 
-## Navigation & Routing
+- Every file in `src/app` is a route or layout. Put reusable UI, state, utilities, and data access outside the route tree.
+- Keep route files as composition/orchestration screens. Extract meaningful UI and logic as the files grow.
+- Group feature code by domain (`timer`, `statistics`, `settings`) instead of by implementation type.
+- If a route is renamed or moved, update `src/app/(tabs)/_layout.tsx`, redirect targets, links, and typed-route references together.
+- Do not create `ios/` or `android/` directories manually. Configure native behavior in `app.json` or a config plugin.
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+## Routing
 
-## Building with EAS
+- Use Expo Router from `expo-router`; do not introduce React Navigation directly.
+- Route files belong under `src/app`.
+- Use `Link`, `router`, and `useLocalSearchParams` from `expo-router` for navigation.
+- Preserve safe-area, status-bar, keyboard, and tab behavior across iOS, Android, and web.
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+## Styling
 
-## Rules
+- Use NativeWind `className` utilities for layout and visual styling.
+- Use inline `style` only for dynamic values or APIs that require it.
+- Read `tailwind.config.js` before adding or using theme colors.
+- Keep the same utility and theme conventions across all three platforms.
+- Use a calm, dark-first visual direction with clear text labels and sufficient contrast.
+- Never rely on color alone to communicate state or session type.
+- Keep interactive targets at least 44px tall and respect the 8px spacing rhythm.
+- Use tabular numerals for countdowns and numeric readouts with `fontVariant: ['tabular-nums']`.
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+## Engineering rules
 
-## Styling and Code Changes
+- Keep TypeScript strict: no `any`, implicit fallbacks, or unchecked casts.
+- Prefer derived state over duplicate state.
+- Pure calculations belong in `src/lib` and must be testable.
+- Feature components should receive explicit props and avoid route-specific coupling.
+- Use stable keys, memoize only when it provides measurable benefit, and avoid unnecessary re-renders.
+- Clean up intervals, subscriptions, animations, and event listeners.
+- Handle empty, loading, error, and invalid-duration states explicitly.
+- Preserve user input and timer state when only the presentation changes.
+- Run lint and type-checking for every code change; run targeted platform checks when behavior is platform-specific.
 
-- Use NativeWind `className` utilities for React Native layout and visual styling. Use inline `style` only for values that are dynamic or required by a third-party component.
-- Before editing application code, read this file and any more specific `AGENTS.md` that applies to the target file.
-- Keep code straightforward and use clear names so the behavior is easy to follow.
+## Timer correctness
+
+Before implementing persistence or background behavior, choose and document the timer architecture. A countdown must not rely on interval callbacks as the source of truth.
+
+- Store a deadline/`endTimestamp` for a running timer.
+- Recompute the remaining duration from `endTimestamp - Date.now()`.
+- Account for pause/resume accurately instead of counting paused wall-clock time.
+- Cleanly handle app backgrounding and the `AppState` active transition.
+- Validate custom durations and make bounds explicit.
+- Preserve existing timer behavior unless a request intentionally changes it.
+
+If notifications are added, use `expo-notifications` with SDK-compatible APIs, cancel stale schedules on pause/reset/skip, and reschedule from the authoritative deadline.
+
+## Data and persistence
+
+Do not add SQLite, Zustand, AsyncStorage, or a repository layer unless the feature requires persistence and the change includes a migration/design decision.
+
+For persisted sessions:
+
+- Keep SQL and database lifecycle code isolated from React components.
+- Store raw session records rather than stale aggregate-only values.
+- Use local date keys for grouping and Unix timestamps for duration calculations.
+- Keep totals, ratios, and chart transformations as pure functions.
+- Add focused tests for date boundaries and paused-duration calculations.
+
+## Design assets
+
+The primary design reference is `assets/design/wenut_design_system.md`. Existing HTML and PNG references under `assets/design` are visual references, not runtime components.
+
+Use the reference as guidance for:
+
+- Colors and semantic session accents
+- Inter-style typography hierarchy
+- Spacing, radii, and touch targets
+- Cards and tonal surfaces
+- Calm, concise interface copy
+
+The app currently uses a smaller Tailwind theme in `tailwind.config.js`. Use that theme for implementation until an application-wide design token system is introduced and configured.
+
+## Validation
+
+Before finishing:
+
+1. Inspect the final diff for unrelated changes.
+2. Run `npx expo lint`.
+3. Run `npx tsc --noEmit`.
+4. Check platform-sensitive behavior on web and at least one mobile target when available.

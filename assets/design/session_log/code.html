@@ -1,0 +1,439 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Session Log — Wenut</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'focus-amber': '#F59E0B',
+        'focus-amber-soft': '#472A00',
+        'rest-teal': '#14B8A6',
+        'rest-teal-soft': '#003731',
+        'study-indigo': '#6366F1',
+        'study-indigo-soft': '#1E1B4B',
+        'coding-sky': '#38BDF8',
+        'coding-sky-soft': '#0C4A6E',
+        'reading-rose': '#FB7185',
+        'reading-rose-soft': '#4C0519',
+        'light-primary': '#B45309',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#0F766E',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#4F46E5',
+        'light-on-tertiary': '#FFFFFF',
+        'light-surface': '#F8FAFC',
+        'light-on-surface': '#0F172A',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#0F172A',
+        'light-surface-elevated': '#F1F5F9',
+        'light-on-surface-muted': '#475569',
+        'light-outline': '#CBD5E1',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'dark-primary': '#F59E0B',
+        'dark-on-primary': '#2A1700',
+        'dark-secondary': '#14B8A6',
+        'dark-on-secondary': '#00201C',
+        'dark-tertiary': '#818CF8',
+        'dark-on-tertiary': '#0F172A',
+        'dark-surface': '#0F172A',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-container': '#1E293B',
+        'dark-on-surface-container': '#F8FAFC',
+        'dark-surface-elevated': '#283044',
+        'dark-on-surface-muted': '#94A3B8',
+        'dark-outline': '#334155',
+        'dark-error': '#F87171',
+        'dark-on-error': '#410002',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'timer-display': ['56px', { lineHeight: '64px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'timer-display-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto flex flex-col bg-light-surface dark:bg-dark-surface relative pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Shared Top App Bar -->
+    <header class="flex items-center justify-between px-page-margin pt-gutter-lg pb-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-focus-amber" aria-hidden="true"></span>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Wenut</span>
+      </div>
+      <button id="theme-toggle-btn" type="button" aria-label="Toggle light or dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[18px]" id="theme-toggle-icon">light_mode</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col px-page-margin gap-gutter-lg">
+
+      <!-- Screen Header + Date Range Pill -->
+      <section class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Session Log</h1>
+          <!-- COMPONENT: chip-with-icon -->
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-label">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">calendar_today</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">This Week</span>
+          </button>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+          <button data-filter="All" type="button" aria-pressed="true" class="log-filter inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-focus-amber-soft border border-focus-amber text-focus-amber font-label shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">All</span>
+          </button>
+          <button data-filter="Work" type="button" aria-pressed="false" class="log-filter inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted font-label shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Work</span>
+          </button>
+          <button data-filter="Study" type="button" aria-pressed="false" class="log-filter inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted font-label shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Study</span>
+          </button>
+          <button data-filter="Rest" type="button" aria-pressed="false" class="log-filter inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted font-label shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Rest</span>
+          </button>
+          <button data-filter="Other" type="button" aria-pressed="false" class="log-filter inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted font-label shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Other</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Scannable Data Table -->
+      <section aria-label="Logged sessions table">
+        <!-- COMPONENT: table-standard -->
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-light-outline dark:border-dark-outline bg-light-surface-elevated dark:bg-dark-surface-elevated">
+                <th scope="col" class="py-gutter-md px-gutter-md text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Date</span>
+                </th>
+                <th scope="col" class="py-gutter-md px-gutter-sm text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Type</span>
+                </th>
+                <th scope="col" class="py-gutter-md px-gutter-sm text-right text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Hours Done</span>
+                </th>
+                <th scope="col" class="py-gutter-md px-gutter-md text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Notes</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body" class="divide-y divide-light-outline dark:divide-dark-outline">
+              <tr data-type="Work" data-hours="2.5" data-date="Jan 01" data-note="Q1 product roadmap &amp; sprint kickoff with mobile team." class="log-row cursor-pointer hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                <td class="py-gutter-md px-gutter-md whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Jan 01</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm whitespace-nowrap">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-focus-amber-soft text-focus-amber">Work</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm text-right whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">2.5h</span>
+                </td>
+                <td class="py-gutter-md px-gutter-md max-w-[105px] truncate text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Q1 product roadmap &amp; sprint kickoff</span>
+                </td>
+              </tr>
+
+              <tr data-type="Rest" data-hours="0.5" data-date="Jan 01" data-note="Walk outside without phone, 20m stretch and hydration." class="log-row cursor-pointer hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                <td class="py-gutter-md px-gutter-md whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Jan 01</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm whitespace-nowrap">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-rest-teal-soft text-rest-teal">Rest</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm text-right whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">0.5h</span>
+                </td>
+                <td class="py-gutter-md px-gutter-md max-w-[105px] truncate text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Walk outside &amp; stretch</span>
+                </td>
+              </tr>
+
+              <tr data-type="Study" data-hours="1.5" data-date="Dec 31" data-note="Distributed systems chapter 4: consensus protocols and Raft." class="log-row cursor-pointer hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                <td class="py-gutter-md px-gutter-md whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Dec 31</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm whitespace-nowrap">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-study-indigo-soft text-dark-tertiary">Study</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm text-right whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">1.5h</span>
+                </td>
+                <td class="py-gutter-md px-gutter-md max-w-[105px] truncate text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Distributed systems ch. 4</span>
+                </td>
+              </tr>
+
+              <tr data-type="Other" data-hours="2.0" data-date="Dec 30" data-note="React Native Expo Router v4 migration &amp; gesture handler tests." class="log-row cursor-pointer hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                <td class="py-gutter-md px-gutter-md whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Dec 30</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm whitespace-nowrap">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-coding-sky-soft text-dark-on-surface">Coding</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm text-right whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">2.0h</span>
+                </td>
+                <td class="py-gutter-md px-gutter-md max-w-[105px] truncate text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Expo Router v4 migration</span>
+                </td>
+              </tr>
+
+              <tr data-type="Other" data-hours="0.8" data-date="Dec 29" data-note="Clean Architecture: chapters on boundary interfaces." class="log-row cursor-pointer hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                <td class="py-gutter-md px-gutter-md whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Dec 29</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm whitespace-nowrap">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-reading-rose-soft text-reading-rose">Reading</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm text-right whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">0.8h</span>
+                </td>
+                <td class="py-gutter-md px-gutter-md max-w-[105px] truncate text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Clean Architecture notes</span>
+                </td>
+              </tr>
+
+              <tr data-type="Work" data-hours="1.5" data-date="Dec 28" data-note="Design QA pass for dark mode contrast &amp; table spacing." class="log-row cursor-pointer hover:bg-light-surface-elevated dark:hover:bg-dark-surface-elevated transition-colors duration-state-change">
+                <td class="py-gutter-md px-gutter-md whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Dec 28</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm whitespace-nowrap">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-focus-amber-soft text-focus-amber">Work</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm text-right whitespace-nowrap text-light-on-surface dark:text-dark-on-surface tabular-nums">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">1.5h</span>
+                </td>
+                <td class="py-gutter-md px-gutter-md max-w-[105px] truncate text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Design QA pass for dark mode</span>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="border-t border-light-outline dark:border-dark-outline bg-light-surface-elevated dark:bg-dark-surface-elevated">
+                <td colspan="2" class="py-gutter-md px-gutter-md text-light-on-surface dark:text-dark-on-surface">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Total Hours</span>
+                </td>
+                <td class="py-gutter-md px-gutter-sm text-right text-focus-amber tabular-nums">
+                  <span id="total-hours-cell" data-design-text-token="label-lg" class="font-label text-label-lg">8.8h</span>
+                </td>
+                <td class="py-gutter-md px-gutter-md text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap">
+                  <span id="total-count-cell" data-design-text-token="label-sm" class="font-label text-label-sm whitespace-nowrap">6 sessions</span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating "+" Button to Log Session -->
+    <button id="fab-add-session" data-component-id="button-icon-hero" data-component-type="button" data-component-variant="icon" type="button" aria-label="Log new session" class="fixed bottom-[84px] right-[max(20px,calc(50%-175px))] z-20 inline-flex items-center justify-center w-[52px] h-[52px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary transition-transform duration-state-change active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-amber">
+      <span class="material-symbols-outlined text-[26px]">add</span>
+    </button>
+
+    <!-- Session Note Detail Drawer (opens on row tap) -->
+    <div id="note-drawer" hidden class="fixed inset-0 z-40 flex items-end justify-center bg-dark-surface/75">
+      <div class="w-full max-w-[390px] rounded-t-xl bg-light-surface-container dark:bg-dark-surface-container border-t border-light-outline dark:border-dark-outline p-gutter-xl flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <span id="drawer-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Session Details</span>
+          <button id="close-drawer" type="button" aria-label="Close details" class="p-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+        <p id="drawer-note-body" data-design-text-token="body-md" class="text-body-md text-light-on-surface-muted dark:text-dark-on-surface-muted"></p>
+      </div>
+    </div>
+
+    <!-- Manual Log Session Bottom Sheet (opens on + tap) -->
+    <div id="add-session-sheet" hidden class="fixed inset-0 z-40 flex items-end justify-center bg-dark-surface/75">
+      <form id="manual-session-form" class="w-full max-w-[390px] rounded-t-xl bg-light-surface-container dark:bg-dark-surface-container border-t border-light-outline dark:border-dark-outline p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Log Session</h2>
+          <button id="close-sheet" type="button" aria-label="Close sheet" class="p-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            <span class="material-symbols-outlined text-[20px]">close</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Date</span>
+            <input type="date" value="2027-01-01" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-sm text-light-on-surface dark:text-dark-on-surface px-gutter-md py-gutter-sm">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Hours</span>
+            <input type="number" step="0.1" value="1.0" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-sm text-light-on-surface dark:text-dark-on-surface px-gutter-md py-gutter-sm tabular-nums">
+          </label>
+        </div>
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Type</span>
+          <select class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-sm text-light-on-surface dark:text-dark-on-surface px-gutter-md py-gutter-sm">
+            <option>Work</option>
+            <option>Study</option>
+            <option>Rest</option>
+            <option>Coding</option>
+            <option>Reading</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Notes</span>
+          <textarea rows="2" placeholder="What did you focus on?" class="rounded-md bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-sm text-light-on-surface dark:text-dark-on-surface px-gutter-md py-gutter-sm"></textarea>
+        </label>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full min-h-[44px] rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Save Session</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Bottom Tab Navigation (4 tabs) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-30 bg-light-surface-container dark:bg-dark-surface-container border-t border-light-outline dark:border-dark-outline px-gutter-sm py-gutter-sm">
+      <div class="grid grid-cols-4 items-center">
+        <a href="../timer/Timer.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">timer</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Timer</span>
+        </a>
+        <a href="../session-log/SessionLog.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-focus-amber">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">table_rows</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Log</span>
+        </a>
+        <a href="../statistics/Statistics.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">bar_chart</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Stats</span>
+        </a>
+        <a href="../settings/Settings.html" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-[22px]">settings</span>
+          <span data-design-text-token="label-sm" class="text-label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const themeIcon = document.getElementById('theme-toggle-icon');
+      themeBtn.addEventListener('click', () => {
+        const isDark = htmlEl.classList.toggle('dark');
+        themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      });
+
+      const filters = document.querySelectorAll('.log-filter');
+      const rows = document.querySelectorAll('.log-row');
+      const totalHoursCell = document.getElementById('total-hours-cell');
+      const totalCountCell = document.getElementById('total-count-cell');
+
+      filters.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.filter;
+          filters.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            b.className = active
+              ? 'log-filter inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-focus-amber-soft border border-focus-amber text-focus-amber font-label shrink-0'
+              : 'log-filter inline-flex items-center px-gutter-md py-gutter-sm rounded-full bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted font-label shrink-0';
+          });
+
+          let sum = 0;
+          let count = 0;
+          rows.forEach((r) => {
+            const show = target === 'All' || r.dataset.type === target;
+            r.hidden = !show;
+            if (show) {
+              sum += parseFloat(r.dataset.hours || '0');
+              count += 1;
+            }
+          });
+          totalHoursCell.textContent = `${sum.toFixed(1)}h`;
+          totalCountCell.textContent = `${count} ${count === 1 ? 'session' : 'sessions'}`;
+        });
+      });
+
+      const drawer = document.getElementById('note-drawer');
+      const drawerTitle = document.getElementById('drawer-title');
+      const drawerBody = document.getElementById('drawer-note-body');
+      document.getElementById('close-drawer').addEventListener('click', () => (drawer.hidden = true));
+
+      rows.forEach((r) => {
+        r.addEventListener('click', () => {
+          drawerTitle.textContent = `${r.dataset.date} · ${r.dataset.hours}h`;
+          drawerBody.textContent = r.dataset.note;
+          drawer.hidden = false;
+        });
+      });
+
+      const sheet = document.getElementById('add-session-sheet');
+      document.getElementById('fab-add-session').addEventListener('click', () => (sheet.hidden = false));
+      document.getElementById('close-sheet').addEventListener('click', () => (sheet.hidden = true));
+      document.getElementById('manual-session-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        sheet.hidden = true;
+      });
+    })();
+  </script>
+
+
+</body></html>
