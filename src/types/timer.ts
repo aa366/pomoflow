@@ -6,6 +6,6 @@ export type TimerSession = {
 };
 
 export type SessionCategory = {
-  name: "Work" | "Study" | "Reading" | "Coding";
+  name: string;
   color: string;
 };

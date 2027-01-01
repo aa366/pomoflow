@@ -1,88 +1,86 @@
 import { AppState } from "react-native";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import type { TimerSession } from "../types/timer";
-
-export const defaultSessions: TimerSession[] = [
-  { id: "focus", name: "Focus", minutes: 25, isBreak: false },
-  { id: "short-break", name: "Short break", minutes: 5, isBreak: true },
-  { id: "long-break", name: "Long break", minutes: 15, isBreak: true },
-];
+import { useAppData } from "../context/AppDataContext";
+import { useTimerStore } from "../store/timerStore";
+import * as Notifications from "expo-notifications";
 
 export function useTimer() {
-  const [sessions, setSessions] = useState(defaultSessions);
-  const [selected, setSelected] = useState(defaultSessions[0]);
-  const [secondsLeft, setSecondsLeft] = useState(defaultSessions[0].minutes * 60);
-  const [isRunning, setIsRunning] = useState(false);
-  const deadline = useRef<number | null>(null);
+  const { timerSessions, addTimerSession, removeTimerSession } = useAppData();
+  const selectedSessionId = useTimerStore((state) => state.selectedSessionId);
+  const remainingSeconds = useTimerStore((state) => state.remainingSeconds);
+  const status = useTimerStore((state) => state.status);
+  const reconcile = useTimerStore((state) => state.reconcile);
+  const start = useTimerStore((state) => state.start);
+  const pause = useTimerStore((state) => state.pause);
+  const resetStore = useTimerStore((state) => state.reset);
+  const setSelectedStore = useTimerStore((state) => state.setSelectedSession);
+  const selected = timerSessions.find((session) => session.id === selectedSessionId) ?? timerSessions[0];
 
   useEffect(() => {
-    if (!isRunning) return;
-
+    if (status !== "running") return;
     const interval = setInterval(() => {
-      if (deadline.current === null) return;
-      const remaining = Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000));
-      setSecondsLeft(remaining);
-      if (remaining === 0) {
-        deadline.current = null;
-        setIsRunning(false);
-      }
+      reconcile();
     }, 250);
-
     return () => clearInterval(interval);
-  }, [isRunning]);
+  }, [status, reconcile]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active" && isRunning && deadline.current !== null) {
-        setSecondsLeft(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)));
-      }
+      if (state === "active") reconcile();
     });
     return () => subscription.remove();
-  }, [isRunning]);
+  }, [reconcile]);
 
   function choose(session: TimerSession) {
-    deadline.current = null;
-    setIsRunning(false);
-    setSelected(session);
-    setSecondsLeft(session.minutes * 60);
+    setSelectedStore(session.id, session.minutes * 60);
   }
 
   function addSession(session: TimerSession) {
-    setSessions((current) => [...current, session]);
+    addTimerSession(session);
+  }
+
+  function removeSession(id: string) {
+    if (timerSessions.length <= 1) return;
+    removeTimerSession(id);
+    if (selected.id === id) {
+      const next = timerSessions.find((session) => session.id !== id);
+      if (next) choose(next);
+    }
   }
 
   function toggle() {
-    if (isRunning) {
-      if (deadline.current !== null) {
-        setSecondsLeft(Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)));
-      }
-      deadline.current = null;
-      setIsRunning(false);
-      return;
+    if (status === "running") {
+      void Notifications.cancelScheduledNotificationAsync("wenut-timer-end");
+      pause();
+    } else if (remainingSeconds > 0) {
+      start(selected.minutes * 60);
+      const deadline = Date.now() + remainingSeconds * 1000;
+      void Notifications.scheduleNotificationAsync({
+        identifier: "wenut-timer-end",
+        content: { title: "Wenut", body: `${selected.name} is complete.` },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: deadline },
+      });
     }
-    if (secondsLeft === 0) return;
-    deadline.current = Date.now() + secondsLeft * 1000;
-    setIsRunning(true);
   }
 
   function reset() {
-    deadline.current = null;
-    setIsRunning(false);
-    setSecondsLeft(selected.minutes * 60);
+    resetStore(selected.minutes * 60);
   }
 
   function skip() {
-    const currentIndex = sessions.findIndex((session) => session.id === selected.id);
-    const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % sessions.length;
-    choose(sessions[nextIndex]);
+    const currentIndex = timerSessions.findIndex((session) => session.id === selected.id);
+    const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % timerSessions.length;
+    if (timerSessions[nextIndex]) choose(timerSessions[nextIndex]);
   }
 
   return {
-    sessions,
+    sessions: timerSessions,
     selected,
-    secondsLeft,
-    isRunning,
+    secondsLeft: remainingSeconds,
+    isRunning: status === "running",
     addSession,
+    removeSession,
     choose,
     toggle,
     reset,

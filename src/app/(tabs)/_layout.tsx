@@ -30,8 +30,9 @@ export default function Layout() {
                     tabBarIcon: ({ color }) => <List size={32} color={color} />
                 }}
             />
-            <Tabs.Screen name='statistics'
+            <Tabs.Screen name='stats'
                 options={{
+                    title: 'Stats',
                     tabBarIcon: ({ color }) => <ChartNoAxesCombined size={32} color={color} />
                 }} />
             <Tabs.Screen name='settings'

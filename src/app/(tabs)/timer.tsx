@@ -8,18 +8,15 @@ import { TimerRing } from "../../components/timer/TimerRing";
 import { useTimer } from "../../hooks/useTimer";
 import { accents, useAppTheme } from "../../theme/theme";
 import type { SessionCategory, TimerSession } from "../../types/timer";
-
-const categories: SessionCategory[] = [
-  { name: "Work", color: accents.amber },
-  { name: "Study", color: accents.study },
-  { name: "Reading", color: accents.reading },
-  { name: "Coding", color: accents.coding },
-];
+import { useAppData } from "../../context/AppDataContext";
 
 export default function Timer() {
   const { colors, name: themeName } = useAppTheme();
+  const { sessionTypes } = useAppData();
   const timer = useTimer();
-  const [category, setCategory] = useState(categories[0]);
+  const categories: SessionCategory[] = sessionTypes.map((type) => ({ name: type.name, color: type.color }));
+  const [category, setCategory] = useState<SessionCategory>(categories[0]);
+  const activeCategory = categories.find((item) => item.name === category.name) ?? categories[0];
   const [note, setNote] = useState("");
   const [modal, setModal] = useState<"closed" | "sessions" | "create">("closed");
   const [name, setName] = useState("");
@@ -76,7 +73,7 @@ export default function Timer() {
 
           <CategoryPills
             categories={categories}
-            selectedName={category.name}
+            selectedName={activeCategory?.name ?? "Work"}
             onSelect={setCategory}
             onCreate={() => setModal("create")}
             containerColor={colors.container}
@@ -94,7 +91,7 @@ export default function Timer() {
             track={colors.outline}
             text={colors.text}
             muted={colors.muted}
-            label={`${timer.selected.isBreak ? "Rest" : "Focus"} · ${category.name}`}
+            label={`${timer.selected.isBreak ? "Rest" : "Focus"} · ${activeCategory?.name ?? "Work"}`}
           />
         </View>
 
@@ -122,10 +119,12 @@ export default function Timer() {
               maxLength={500}
             />
           </View>
+          <Text className="mt-2 self-start px-2 text-xs" style={{ color: colors.muted }}>
+            Notes describe what you did and are included in your session log.
+          </Text>
 
-          <View className="mt-5 w-full flex-row items-center justify-between rounded-2xl border px-4 py-4" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
+          <View className="mt-5 w-full flex-row items-center justify-around rounded-2xl border px-4 py-4" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
             <Text className="text-sm" style={{ color: colors.muted }}>Worked: <Text className="font-semibold tabular-nums" style={{ color: colors.text }}>3h 20m</Text></Text>
-            <Text style={{ color: colors.outline }}>|</Text>
             <Text className="text-sm" style={{ color: colors.muted }}>Rested: <Text className="font-semibold tabular-nums" style={{ color: colors.text }}>45m</Text></Text>
           </View>
         </View>
@@ -151,6 +150,7 @@ export default function Timer() {
         onNameChange={setName}
         onMinutesChange={setMinutesText}
         onCreate={createSession}
+        onDelete={(session) => timer.removeSession(session.id)}
       />
     </ScrollView>
   );

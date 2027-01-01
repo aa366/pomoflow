@@ -1,4 +1,5 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { useAppStore } from "../store/appStore";
 
 export type ThemeName = "dark" | "light";
 
@@ -43,14 +44,15 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [name, setName] = useState<ThemeName>("dark");
+  const name = useAppStore((state) => state.theme);
+  const toggleTheme = useAppStore((state) => state.toggleTheme);
   const value = useMemo(
     () => ({
       name,
       colors: palette[name],
-      toggleTheme: () => setName((current) => (current === "dark" ? "light" : "dark")),
+      toggleTheme,
     }),
-    [name],
+    [name, toggleTheme],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

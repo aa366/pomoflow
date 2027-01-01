@@ -1,4 +1,5 @@
-import { Modal, Pressable, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Trash2 } from "lucide-react-native";
 import type { TimerSession } from "../../types/timer";
 import { accents } from "../../theme/theme";
 
@@ -19,6 +20,7 @@ type TimerModalProps = {
   onNameChange: (value: string) => void;
   onMinutesChange: (value: string) => void;
   onCreate: () => void;
+  onDelete: (session: TimerSession) => void;
 };
 
 export function TimerModal(props: TimerModalProps) {
@@ -36,19 +38,31 @@ export function TimerModal(props: TimerModalProps) {
           {props.mode === "sessions" ? (
             <>
               <Text className="mb-3 text-xl font-bold" style={{ color: props.textColor }}>Choose a session</Text>
-              {props.sessions.map((session) => (
-                <Pressable
-                  key={session.id}
-                  accessibilityRole="button"
-                  onPress={() => props.onChoose(session)}
-                  className="h-14 flex-row items-center border-b"
-                  style={{ borderColor: props.outlineColor }}
-                >
-                  <View className="mr-3 h-2.5 w-2.5 rounded-full" style={{ backgroundColor: session.isBreak ? accents.teal : accents.amber }} />
-                  <Text className="flex-1 text-sm font-semibold" style={{ color: props.textColor }}>{session.name}</Text>
-                  <Text className="text-xs" style={{ color: props.mutedColor }}>{session.minutes} min</Text>
-                </Pressable>
-              ))}
+              <ScrollView className="max-h-[420px]" showsVerticalScrollIndicator>
+                {props.sessions.map((session) => (
+                  <View key={session.id} className="h-16 flex-row items-center border-b" style={{ borderColor: props.outlineColor }}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => props.onChoose(session)}
+                      className="h-16 flex-1 flex-row items-center"
+                    >
+                      <View className="mr-3 h-2.5 w-2.5 rounded-full" style={{ backgroundColor: session.isBreak ? accents.teal : accents.amber }} />
+                      <Text className="flex-1 text-sm font-semibold" style={{ color: props.textColor }}>{session.name}</Text>
+                      <Text className="mr-3 text-xs" style={{ color: props.mutedColor }}>{session.minutes} min</Text>
+                    </Pressable>
+                    {props.sessions.length > 1 ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Delete ${session.name}`}
+                        onPress={() => props.onDelete(session)}
+                        className="h-11 w-11 items-center justify-center"
+                      >
+                        <Trash2 size={18} color="#F87171" />
+                      </Pressable>
+                    ) : null}
+                  </View>
+                ))}
+              </ScrollView>
             </>
           ) : (
             <>

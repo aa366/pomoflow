@@ -1,17 +1,34 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth, format } from "date-fns";
 import { AppHeader } from "../../components/ui/AppHeader";
 import { KpiCards } from "../../components/statistics/KpiCards";
 import { TypeBreakdown } from "../../components/statistics/TypeBreakdown";
 import { WorkedRestedChart } from "../../components/statistics/WorkedRestedChart";
+import { getPeriodStats } from "../../db/repositories/sessionStats";
+import { useAppData } from "../../context/AppDataContext";
 import { accents, useAppTheme } from "../../theme/theme";
 
 const periods = ["Day", "Week", "Month"] as const;
 type Period = (typeof periods)[number];
 
-export default function Statistics() {
+function formatDuration(seconds: number) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.round((seconds % 3600) / 60);
+  return `${hours}h ${minutes}m`;
+}
+
+export default function Stats() {
   const { colors } = useAppTheme();
+  const { sessionTypes } = useAppData();
   const [period, setPeriod] = useState<Period>("Week");
+  const stats = useMemo(() => {
+    const now = new Date();
+    const start = period === "Day" ? startOfDay(now) : period === "Week" ? startOfWeek(now, { weekStartsOn: 1 }) : startOfMonth(now);
+    const end = period === "Day" ? endOfDay(now) : period === "Week" ? endOfWeek(now, { weekStartsOn: 1 }) : endOfMonth(now);
+    return getPeriodStats(format(start, "yyyy-MM-dd"), format(end, "yyyy-MM-dd"));
+  }, [period]);
+  const ratio = stats.restSeconds > 0 ? stats.workedSeconds / stats.restSeconds : 0;
 
   return (
     <ScrollView className="flex-1" style={{ backgroundColor: colors.surface }}>
@@ -35,9 +52,9 @@ export default function Statistics() {
 
         <KpiCards
           items={[
-            { label: "Total Worked", value: "18h 40m", color: accents.amber },
-            { label: "Total Rested", value: "4h 25m", color: accents.teal },
-            { label: "Work / Rest", value: "4.2 : 1", color: colors.text },
+            { label: "Total Worked", value: formatDuration(stats.workedSeconds), color: accents.amber },
+            { label: "Total Rested", value: formatDuration(stats.restSeconds), color: accents.teal },
+            { label: "Work / Rest", value: `${ratio.toFixed(1)} : 1`, color: colors.text },
           ]}
           containerColor={colors.container}
           outlineColor={colors.outline}
@@ -57,6 +74,8 @@ export default function Statistics() {
           outlineColor={colors.outline}
           textColor={colors.text}
           mutedColor={colors.muted}
+          values={stats.byType}
+          sessionTypes={sessionTypes}
         />
       </View>
     </ScrollView>

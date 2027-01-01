@@ -1,5 +1,6 @@
 import { Text, View } from "react-native";
 import { accents } from "../../theme/theme";
+import type { SessionType } from "../../types/app";
 import type { SessionLogEntry } from "../../types/log";
 
 type SessionLogTableProps = {
@@ -9,15 +10,13 @@ type SessionLogTableProps = {
   outlineColor: string;
   textColor: string;
   mutedColor: string;
+  sessionTypes: SessionType[];
 };
 
-const typeStyles = {
-  Work: { color: accents.amber, soft: accents.amberSoft },
-  Rest: { color: accents.teal, soft: accents.tealSoft },
-  Study: { color: accents.study, soft: accents.studySoft },
-  Coding: { color: accents.coding, soft: accents.codingSoft },
-  Reading: { color: accents.reading, soft: accents.readingSoft },
-};
+function formatDate(dateKey: string) {
+  const date = new Date(`${dateKey}T12:00:00`);
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit" }).format(date);
+}
 
 export function SessionLogTable(props: SessionLogTableProps) {
   const total = props.rows.reduce((sum, row) => sum + row.hours, 0);
@@ -31,17 +30,18 @@ export function SessionLogTable(props: SessionLogTableProps) {
         <Text className="ml-3 flex-1 text-xs" style={{ color: props.mutedColor }}>Notes</Text>
       </View>
       {props.rows.map((row) => {
-        const style = typeStyles[row.type];
+        const type = props.sessionTypes.find((item) => item.id === row.typeId);
+        const color = type?.color ?? accents.amber;
         return (
           <View
-            key={`${row.date}-${row.type}-${row.note}`}
+            key={row.id}
             className="flex-row items-center border-b px-3 py-3"
             style={{ borderColor: props.outlineColor }}
           >
-            <Text className="w-[58px] text-xs tabular-nums" style={{ color: props.textColor }}>{row.date}</Text>
+            <Text className="w-[58px] text-xs tabular-nums" style={{ color: props.textColor }}>{formatDate(row.date)}</Text>
             <View className="w-[72px]">
-              <View className="self-start rounded-full px-2 py-1" style={{ backgroundColor: style.soft }}>
-                <Text className="text-xs font-medium" style={{ color: style.color }}>{row.type}</Text>
+              <View className="self-start rounded-full px-2 py-1" style={{ backgroundColor: `${color}26` }}>
+                <Text className="text-xs font-medium" style={{ color }}>{type?.name ?? "Other"}</Text>
               </View>
             </View>
             <Text className="w-[76px] text-right text-xs tabular-nums" style={{ color: props.textColor }}>{row.hours.toFixed(1)}h</Text>

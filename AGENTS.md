@@ -10,12 +10,12 @@ This repository is a mobile-first Expo application named **Wenut**. React Native
 - TypeScript with strict mode
 - `lucide-react-native` for icons
 - `react-native-gifted-charts` for chart primitives
-- Four tab screens: Timer, Log, Statistics, and Settings
+- Four tab screens: Timer, Log, Stats, and Settings
 - The Timer screen currently owns session selection, countdown state, custom session creation, and the progress chart
 - Sessions and custom session durations are currently in React state and are not persisted
 - `src/lib/time.ts` contains date/time formatting helpers
 
-Do not claim that SQLite, Zustand, notifications, persistent timers, or other persistence libraries exist until they are present in `package.json` and implemented.
+SQLite stores sessions and session types. Zustand persists theme, durations, and active timer state. AsyncStorage is only used behind Zustand persistence.
 
 ## Before changing Expo or React Native code
 
@@ -39,7 +39,7 @@ src/
       _layout.tsx
       timer.tsx
       log.tsx
-      statistics.tsx
+      stats.tsx
       settings.tsx
   components/           Reusable UI; create feature folders when components grow
     timer/              Timer-specific reusable components

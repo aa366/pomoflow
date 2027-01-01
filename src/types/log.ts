@@ -1,6 +1,7 @@
 export type SessionLogEntry = {
+  id: string;
   date: string;
-  type: "Work" | "Rest" | "Study" | "Coding" | "Reading";
+  typeId: string;
   hours: number;
   note: string;
 };
