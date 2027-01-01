@@ -46,13 +46,13 @@ export function CategoryPills({
       })}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Create a custom session"
+        accessibilityLabel="Create a new session or type"
         onPress={onCreate}
         className="h-11 flex-row items-center rounded-full border px-3"
         style={{ borderColor: outlineColor, backgroundColor: containerColor }}
       >
         <Plus size={15} color={textColor} />
-        <Text className="ml-1 text-xs font-medium" style={{ color: textColor }}>Custom</Text>
+        <Text className="ml-1 text-xs font-medium" style={{ color: textColor }}>New</Text>
       </Pressable>
     </View>
   );

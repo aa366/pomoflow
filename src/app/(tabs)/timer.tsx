@@ -12,7 +12,7 @@ import { useAppData } from "../../context/AppDataContext";
 
 export default function Timer() {
   const { colors, name: themeName } = useAppTheme();
-  const { sessionTypes } = useAppData();
+  const { sessionTypes, addSessionType } = useAppData();
   const timer = useTimer();
   const categories: SessionCategory[] = sessionTypes.map((type) => ({ name: type.name, color: type.color }));
   const [category, setCategory] = useState<SessionCategory>(categories[0]);
@@ -20,32 +20,47 @@ export default function Timer() {
   const [note, setNote] = useState("");
   const [modal, setModal] = useState<"closed" | "sessions" | "create">("closed");
   const [name, setName] = useState("");
+  const [hoursText, setHoursText] = useState("0");
   const [minutesText, setMinutesText] = useState("25");
+  const [secondsText, setSecondsText] = useState("0");
   const [error, setError] = useState("");
 
   const accent = timer.selected.isBreak ? accents.teal : accents.amber;
 
   function createSession() {
     const sessionName = name.trim();
+    const hours = Number(hoursText);
     const minutes = Number(minutesText);
+    const seconds = Number(secondsText);
     if (!sessionName) {
       setError("Enter a session name.");
       return;
     }
-    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180) {
-      setError("Duration must be between 1 and 180 minutes.");
+    if (
+      !Number.isInteger(hours) || hours < 0 || hours > 24 ||
+      !Number.isInteger(minutes) || minutes < 0 || minutes > 59 ||
+      !Number.isInteger(seconds) || seconds < 0 || seconds > 59
+    ) {
+      setError("Use 0-24 hours, 0-59 minutes, and 0-59 seconds.");
+      return;
+    }
+    const totalMinutes = hours * 60 + minutes + seconds / 60;
+    if (totalMinutes <= 0 || totalMinutes > 24 * 60) {
+      setError("Enter a duration greater than zero.");
       return;
     }
     const session: TimerSession = {
       id: `custom-${timer.sessions.length + 1}-${sessionName.toLowerCase().replace(/\s+/g, "-")}`,
       name: sessionName,
-      minutes,
+      minutes: totalMinutes,
       isBreak: false,
     };
     timer.addSession(session);
     timer.choose(session);
     setName("");
+    setHoursText("0");
     setMinutesText("25");
+    setSecondsText("0");
     setError("");
     setModal("closed");
   }
@@ -53,6 +68,10 @@ export default function Timer() {
   function closeModal() {
     setModal("closed");
     setError("");
+    setName("");
+    setHoursText("0");
+    setMinutesText("25");
+    setSecondsText("0");
   }
 
   return (
@@ -126,11 +145,11 @@ export default function Timer() {
           {/* Timer Screen - Daily worked and rested totals */}
           <View className="mt-5 w-full flex-row items-center justify-around rounded-2xl border px-4 py-4" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
             <Text className="text-sm" style={{ color: colors.muted }}>
-              Worked <Text className="font-semibold tabular-nums" style={{ color: colors.text }}> 3h 20m</Text>
+              Worked  <Text className="font-semibold tabular-nums" style={{ color: colors.text }}>3h 20m</Text>
             </Text>
             <Text className="text-lg font-semibold" style={{ color: colors.outline }}>|</Text>
             <Text className="text-sm" style={{ color: colors.muted }}>
-              Rested <Text className="font-semibold tabular-nums" style={{ color: colors.text }}> 45m</Text>
+              Rested  <Text className="font-semibold tabular-nums" style={{ color: colors.text }}>45m</Text>
             </Text>
           </View>
         </View>
@@ -141,6 +160,8 @@ export default function Timer() {
         sessions={timer.sessions}
         name={name}
         minutesText={minutesText}
+        hoursText={hoursText}
+        secondsText={secondsText}
         error={error}
         surfaceColor={colors.surface}
         containerColor={colors.container}
@@ -155,8 +176,12 @@ export default function Timer() {
         }}
         onNameChange={setName}
         onMinutesChange={setMinutesText}
+        onHoursChange={setHoursText}
+        onSecondsChange={setSecondsText}
         onCreate={createSession}
         onDelete={(session) => timer.removeSession(session.id)}
+        sessionTypes={sessionTypes}
+        onCreateType={addSessionType}
       />
     </ScrollView>
   );
