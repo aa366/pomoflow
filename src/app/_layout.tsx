@@ -16,6 +16,10 @@ import {
   useFonts as useOutfitFonts,
   Outfit_600SemiBold,
 } from "@expo-google-fonts/outfit";
+import {
+  useFonts as useArchivoFonts,
+  ArchivoBlack_400Regular,
+} from "@expo-google-fonts/archivo-black";
 import "../global.css";
 import { ThemeProvider, useAppTheme } from "../theme/theme";
 import { AppDataProvider } from "../context/AppDataContext";
@@ -30,16 +34,19 @@ function AppShell() {
     Inter_700Bold,
   });
   const [outfitLoaded] = useOutfitFonts({ Outfit_600SemiBold });
+  const [archivoLoaded] = useArchivoFonts({ ArchivoBlack_400Regular });
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.surface).catch(() => undefined);
   }, [colors.surface]);
 
-  if (!fontsLoaded || !outfitLoaded) return null;
+  if (!fontsLoaded || !outfitLoaded || !archivoLoaded) return null;
 
   return (
     <>
-      <StatusBar style={name === "dark" ? "light" : "dark"} />
+      <StatusBar
+        style={name === "dark" ? "light" : "dark"}
+      />
       <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.surface }}>
         <BottomSheetModalProvider>
           <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>

@@ -17,7 +17,7 @@ export default function Layout() {
                     <View className="ml-0">
                         <Text
                             className="text-xl"
-                            style={{ color: colors.text, fontFamily: "Outfit_600SemiBold" }}
+                            style={{ color: colors.text, fontFamily: "ArchivoBlack_400Regular" }}
                         >
                             Wenut
                         </Text>
@@ -32,6 +32,7 @@ export default function Layout() {
                 },
                 headerStyle: {
                     backgroundColor: colors.surface,
+                    height: 56,
                 },
                 headerShadowVisible: false,
                 headerTintColor: colors.text,

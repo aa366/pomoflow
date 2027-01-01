@@ -1,7 +1,7 @@
 import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { DateTimePicker, type DateTimePickerEvent } from "@expo/ui/community/datetime-picker";
 import { forwardRef, useMemo, useState } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import type { SessionType } from "../../types/app";
 import { accents } from "../../theme/theme";
 
@@ -29,7 +29,7 @@ type ManualLogSheetProps = {
 
 export const ManualLogSheet = forwardRef<BottomSheet, ManualLogSheetProps>(
   function ManualLogSheet(props, ref) {
-    const snapPoints = useMemo(() => ["92%"], []);
+    const snapPoints = useMemo(() => ["96%"], []);
     const [showPicker, setShowPicker] = useState(false);
 
     function onPickerChange(_: DateTimePickerEvent, date?: Date) {
@@ -89,8 +89,7 @@ export const ManualLogSheet = forwardRef<BottomSheet, ManualLogSheetProps>(
               <Text className="text-sm" style={{ color: props.mutedColor }}>There is no session type to select</Text>
             </View>
           ) : (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
-            <View className="flex-row gap-2">
+          <View className="mb-4 flex-row flex-wrap gap-2">
               {props.sessionTypes.map((item) => (
                 <Pressable
                   key={item.id}
@@ -105,8 +104,7 @@ export const ManualLogSheet = forwardRef<BottomSheet, ManualLogSheetProps>(
                   <Text className="max-w-[120px] text-sm" numberOfLines={1} ellipsizeMode="tail" style={{ color: props.typeId === item.id ? item.color : props.textColor }}>{item.name}</Text>
                 </Pressable>
               ))}
-            </View>
-          </ScrollView>
+          </View>
           )}
 
           <View className="flex-row gap-3">

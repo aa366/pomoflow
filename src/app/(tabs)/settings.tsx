@@ -9,6 +9,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { useAppStore } from "../../store/appStore";
+import { ColorPicker } from "../../components/ui/ColorPicker";
 
 type Preference = "Notifications" | "Keep Screen Awake" | "Auto-start Breaks";
 
@@ -27,8 +28,8 @@ export default function Settings() {
   const [typeModal, setTypeModal] = useState(false);
   const [typeName, setTypeName] = useState("");
   const [typeColor, setTypeColor] = useState(accents.study);
-  const [typeHex, setTypeHex] = useState("#6366F1");
   const [typeError, setTypeError] = useState("");
+  const [colorPickerRevision, setColorPickerRevision] = useState(0);
   const [preferences, setPreferences] = useState<Record<Preference, boolean>>({
     Notifications: true,
     "Keep Screen Awake": true,
@@ -87,19 +88,14 @@ export default function Settings() {
       setTypeError("That session type already exists.");
       return;
     }
-    if (!/^#[0-9A-Fa-f]{6}$/.test(typeHex)) {
-      setTypeError("Enter a 6-digit hex color, for example #6366F1.");
-      return;
-    }
     addSessionType({
       id: `custom-${Date.now()}`,
       name: cleanName,
-      color: typeHex.toUpperCase(),
+      color: typeColor.toUpperCase(),
       isRest: false,
     });
     setTypeName("");
     setTypeColor(accents.study);
-    setTypeHex("#6366F1");
     setTypeError("");
     setTypeModal(false);
   }
@@ -243,25 +239,20 @@ export default function Settings() {
                   accessibilityLabel={`Choose color ${color}`}
                   onPress={() => {
                     setTypeColor(color);
-                    setTypeHex(color);
+                    setColorPickerRevision((revision) => revision + 1);
                   }}
                   className="h-11 w-11 items-center justify-center rounded-full border"
                   style={{ borderColor: typeColor === color ? colors.text : "transparent", backgroundColor: color }}
                 />
               ))}
             </View>
-            <TextInput
-              value={typeHex}
-              onChangeText={(value) => {
-                setTypeHex(value.toUpperCase());
-                if (/^#[0-9A-Fa-f]{6}$/.test(value)) setTypeColor(value.toUpperCase());
-              }}
-              autoCapitalize="characters"
-              maxLength={7}
-              placeholder="#6366F1"
-              placeholderTextColor={colors.muted}
-              className="mb-3 h-12 rounded-xl border px-3"
-              style={{ borderColor: colors.outline, color: colors.text, backgroundColor: colors.container }}
+            <ColorPicker
+              key={colorPickerRevision}
+              value={typeColor}
+              textColor={colors.text}
+              mutedColor={colors.muted}
+              trackColor={colors.elevated}
+              onChange={setTypeColor}
             />
             {typeError ? <Text className="mb-2 text-xs" style={{ color: "#F87171" }}>{typeError}</Text> : null}
             <Pressable onPress={saveSessionType} className="h-12 items-center justify-center rounded-xl" style={{ backgroundColor: accents.amber }}>

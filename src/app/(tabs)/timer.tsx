@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { CategoryPills } from "../../components/timer/CategoryPills";
 import { TimerControls } from "../../components/timer/TimerControls";
@@ -29,13 +29,23 @@ export default function Timer() {
   const [noteModal, setNoteModal] = useState(false);
   const [noteDraft, setNoteDraft] = useState("");
   const [error, setError] = useState("");
+  const noteInputRef = useRef<TextInput>(null);
+
+  useEffect(() => {
+    if (!noteModal) return;
+    const timeout = setTimeout(() => {
+      noteInputRef.current?.focus();
+    }, 250);
+    return () => clearTimeout(timeout);
+  }, [noteModal]);
 
   const accent = timer.selected.isBreak ? accents.teal : accents.amber;
   const todayKey = format(new Date(), "yyyy-MM-dd");
   const todayStats = getPeriodStats(todayKey, todayKey);
   const formatTotals = (seconds: number) => {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.round((seconds % 3600) / 60);
+    const totalMinutes = Math.round(seconds / 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
     return `${hours}h ${minutes}m`;
   };
 
@@ -229,9 +239,9 @@ export default function Timer() {
             >
               <Text className="mb-3 text-xl font-bold" style={{ color: colors.text }}>Session Note</Text>
               <TextInput
+                ref={noteInputRef}
                 value={noteDraft}
                 onChangeText={setNoteDraft}
-                autoFocus
                 placeholder="Write a session note..."
                 placeholderTextColor={colors.muted}
                 multiline

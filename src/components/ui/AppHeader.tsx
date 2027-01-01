@@ -10,7 +10,7 @@ export function AppHeader() {
       <View className="flex-row items-center gap-2">
         <Text
           className="text-xl"
-          style={{ color: colors.text, fontFamily: "Outfit_600SemiBold" }}
+          style={{ color: colors.text, fontFamily: "ArchivoBlack_400Regular" }}
         >
           Wenut
         </Text>

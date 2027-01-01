@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react-native";
 import type { TimerSession } from "../../types/timer";
 import type { SessionType } from "../../types/app";
 import { accents } from "../../theme/theme";
+import { ColorPicker } from "../ui/ColorPicker";
 
 type TimerModalProps = {
   mode: "closed" | "sessions" | "create";
@@ -36,7 +37,7 @@ export function TimerModal(props: TimerModalProps) {
   const [typeName, setTypeName] = useState("");
   const [typeError, setTypeError] = useState("");
   const [typeColor, setTypeColor] = useState(accents.study);
-  const [typeHex, setTypeHex] = useState("#6366F1");
+  const [colorPickerRevision, setColorPickerRevision] = useState(0);
 
   if (props.mode === "closed") return null;
 
@@ -65,20 +66,14 @@ export function TimerModal(props: TimerModalProps) {
       setTypeError("That session type already exists.");
       return;
     }
-    const hex = typeHex.trim();
-    if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) {
-      setTypeError("Enter a 6-digit hex color, for example #6366F1.");
-      return;
-    }
     props.onCreateType({
       id: `custom-${Date.now()}`,
       name,
-      color: hex.toUpperCase(),
+      color: typeColor.toUpperCase(),
       isRest: false,
     });
     setTypeName("");
     setTypeError("");
-    setTypeHex("#6366F1");
     props.onClose();
   }
 
@@ -212,25 +207,20 @@ export function TimerModal(props: TimerModalProps) {
                         accessibilityLabel={`Choose color ${color}`}
                         onPress={() => {
                           setTypeColor(color);
-                          setTypeHex(color);
+                          setColorPickerRevision((revision) => revision + 1);
                         }}
                         className="h-11 w-11 items-center justify-center rounded-full border"
                         style={{ borderColor: typeColor === color ? props.textColor : "transparent", backgroundColor: color }}
                       />
                     ))}
                   </View>
-                  <TextInput
-                    value={typeHex}
-                    onChangeText={(value) => {
-                      setTypeHex(value.toUpperCase());
-                      if (/^#[0-9A-Fa-f]{6}$/.test(value)) setTypeColor(value.toUpperCase());
-                    }}
-                    autoCapitalize="characters"
-                    maxLength={7}
-                    placeholder="#6366F1"
-                    placeholderTextColor={props.mutedColor}
-                    className="mb-3 h-12 rounded-xl border px-3"
-                    style={{ borderColor: props.outlineColor, color: props.textColor, backgroundColor: props.containerColor }}
+                  <ColorPicker
+                    key={colorPickerRevision}
+                    value={typeColor}
+                    textColor={props.textColor}
+                    mutedColor={props.mutedColor}
+                    trackColor={props.containerColor}
+                    onChange={setTypeColor}
                   />
                   {typeError ? <Text className="mb-2 text-xs" style={{ color: "#DC2626" }}>{typeError}</Text> : null}
                   <Pressable accessibilityRole="button" onPress={saveType} className="h-12 items-center justify-center rounded-xl" style={{ backgroundColor: accents.amber }}>

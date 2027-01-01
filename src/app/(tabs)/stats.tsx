@@ -13,8 +13,9 @@ const periods = ["Day", "Week", "Month", "Year"] as const;
 type Period = (typeof periods)[number];
 
 function formatDuration(seconds: number) {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.round((seconds % 3600) / 60);
+  const totalMinutes = Math.round(seconds / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
   return `${hours}h ${minutes}m`;
 }
 
