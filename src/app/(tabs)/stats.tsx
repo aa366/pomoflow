@@ -8,6 +8,7 @@ import { WorkedRestedChart } from "../../components/statistics/WorkedRestedChart
 import { getPeriodStats } from "../../db/repositories/sessionStats";
 import { useAppData } from "../../context/AppDataContext";
 import { accents, useAppTheme } from "../../theme/theme";
+import { PeriodNavigator } from "../../components/ui/PeriodNavigator";
 
 const periods = ["Day", "Week", "Month"] as const;
 type Period = (typeof periods)[number];
@@ -22,18 +23,28 @@ export default function Stats() {
   const { colors } = useAppTheme();
   const { sessionTypes } = useAppData();
   const [period, setPeriod] = useState<Period>("Week");
+  const [selectedDate, setSelectedDate] = useState(new Date());
   const stats = useMemo(() => {
-    const now = new Date();
-    const start = period === "Day" ? startOfDay(now) : period === "Week" ? startOfWeek(now, { weekStartsOn: 1 }) : startOfMonth(now);
-    const end = period === "Day" ? endOfDay(now) : period === "Week" ? endOfWeek(now, { weekStartsOn: 1 }) : endOfMonth(now);
+    const start = period === "Day"
+      ? startOfDay(selectedDate)
+      : period === "Week"
+        ? startOfWeek(selectedDate, { weekStartsOn: 1 })
+        : startOfMonth(selectedDate);
+    const end = period === "Day"
+      ? endOfDay(selectedDate)
+      : period === "Week"
+        ? endOfWeek(selectedDate, { weekStartsOn: 1 })
+        : endOfMonth(selectedDate);
     return getPeriodStats(format(start, "yyyy-MM-dd"), format(end, "yyyy-MM-dd"));
-  }, [period]);
+  }, [period, selectedDate]);
   const ratio = stats.restSeconds > 0 ? stats.workedSeconds / stats.restSeconds : 0;
 
   return (
     <ScrollView className="flex-1" style={{ backgroundColor: colors.surface }}>
+      {/* Stats Screen - Shared app header */}
       <AppHeader />
       <View className="px-5 pb-6">
+        {/* Stats Screen - Title and period selector */}
         <Text className="mb-4 text-[28px] font-bold" style={{ color: colors.text }}>Statistics</Text>
         <View className="mb-4 h-12 flex-row rounded-full border p-1" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
           {periods.map((item) => (
@@ -50,6 +61,19 @@ export default function Stats() {
           ))}
         </View>
 
+        {/* Stats Screen - Navigable period and date picker */}
+        <PeriodNavigator
+          period={period}
+          date={selectedDate}
+          containerColor={colors.container}
+          outlineColor={colors.outline}
+          textColor={colors.text}
+          mutedColor={colors.muted}
+          accentColor={accents.amber}
+          onChangeDate={setSelectedDate}
+        />
+
+        {/* Stats Screen - KPI cards */}
         <KpiCards
           items={[
             { label: "Total Worked", value: formatDuration(stats.workedSeconds), color: accents.amber },
@@ -61,6 +85,7 @@ export default function Stats() {
           mutedColor={colors.muted}
         />
 
+        {/* Stats Screen - Worked vs rested chart */}
         <WorkedRestedChart
           containerColor={colors.container}
           outlineColor={colors.outline}
@@ -68,6 +93,7 @@ export default function Stats() {
           mutedColor={colors.muted}
         />
 
+        {/* Stats Screen - Hours by type breakdown */}
         <TypeBreakdown
           containerColor={colors.container}
           elevatedColor={colors.elevated}

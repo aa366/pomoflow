@@ -5,6 +5,7 @@ import { useAppTheme } from "../../theme/theme";
 export default function Layout() {
     const { colors, name } = useAppTheme();
     return (
+        // Tab Navigator - Timer, Log, Stats, and Settings routes
         <Tabs
             initialRouteName='timer'
             screenOptions={{

@@ -8,7 +8,7 @@ import { getSessions, addSession } from "../db/repositories/sessions";
 
 const defaultSessions: TimerSession[] = [
   { id: "focus", name: "Focus", minutes: 25, isBreak: false },
-  { id: "short-break", name: "Short break", minutes: 5, isBreak: true },
+  { id: "short-break", name: "Short Break", minutes: 5, isBreak: true },
   { id: "long-break", name: "Long break", minutes: 15, isBreak: true },
 ];
 

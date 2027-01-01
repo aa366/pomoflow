@@ -57,8 +57,10 @@ export default function Timer() {
 
   return (
     <ScrollView className="flex-1" style={{ backgroundColor: colors.surface }}>
+      {/* Timer Screen - Shared app header */}
       <AppHeader />
       <View className="px-5 pb-6">
+        {/* Timer Screen - Session and category selectors */}
         <View className="items-center gap-3">
           <Pressable
             accessibilityRole="button"
@@ -83,6 +85,7 @@ export default function Timer() {
           />
         </View>
 
+        {/* Timer Screen - Circular progress ring */}
         <View className="mt-7 items-center">
           <TimerRing
             secondsLeft={timer.secondsLeft}
@@ -91,10 +94,11 @@ export default function Timer() {
             track={colors.outline}
             text={colors.text}
             muted={colors.muted}
-            label={`${timer.selected.isBreak ? "Rest" : "Focus"} · ${activeCategory?.name ?? "Work"}`}
+            label={`${timer.selected.isBreak ? "Rest" : "Focus"} ${activeCategory?.name ?? "Work"}`}
           />
         </View>
 
+        {/* Timer Screen - Controls and session note */}
         <View className="mt-5 items-center">
           <TimerControls
             isRunning={timer.isRunning}
@@ -119,13 +123,15 @@ export default function Timer() {
               maxLength={500}
             />
           </View>
-          <Text className="mt-2 self-start px-2 text-xs" style={{ color: colors.muted }}>
-            Notes describe what you did and are included in your session log.
-          </Text>
-
+          {/* Timer Screen - Daily worked and rested totals */}
           <View className="mt-5 w-full flex-row items-center justify-around rounded-2xl border px-4 py-4" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
-            <Text className="text-sm" style={{ color: colors.muted }}>Worked: <Text className="font-semibold tabular-nums" style={{ color: colors.text }}>3h 20m</Text></Text>
-            <Text className="text-sm" style={{ color: colors.muted }}>Rested: <Text className="font-semibold tabular-nums" style={{ color: colors.text }}>45m</Text></Text>
+            <Text className="text-sm" style={{ color: colors.muted }}>
+              Worked <Text className="font-semibold tabular-nums" style={{ color: colors.text }}> 3h 20m</Text>
+            </Text>
+            <Text className="text-lg font-semibold" style={{ color: colors.outline }}>|</Text>
+            <Text className="text-sm" style={{ color: colors.muted }}>
+              Rested <Text className="font-semibold tabular-nums" style={{ color: colors.text }}> 45m</Text>
+            </Text>
           </View>
         </View>
       </View>

@@ -37,6 +37,7 @@ export function TimerModal(props: TimerModalProps) {
         >
           {props.mode === "sessions" ? (
             <>
+              {/* Timer Modal - Existing session list */}
               <Text className="mb-3 text-xl font-bold" style={{ color: props.textColor }}>Choose a session</Text>
               <ScrollView className="max-h-[420px]" showsVerticalScrollIndicator>
                 {props.sessions.map((session) => (
@@ -66,6 +67,7 @@ export function TimerModal(props: TimerModalProps) {
             </>
           ) : (
             <>
+              {/* Timer Modal - Create custom session form */}
               <Text className="mb-4 text-xl font-bold" style={{ color: props.textColor }}>New session</Text>
               <TextInput
                 value={props.name}

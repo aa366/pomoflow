@@ -7,10 +7,12 @@ import { SessionLogTable } from "../../components/log/SessionLogTable";
 import { useAppData } from "../../context/AppDataContext";
 import { accents, useAppTheme } from "../../theme/theme";
 import { ManualLogSheet } from "../../components/log/ManualLogSheet";
+import { PeriodNavigator } from "../../components/ui/PeriodNavigator";
+import type { SessionLogEntry } from "../../types/log";
 
-type Period = "Today" | "Yesterday" | "This Week" | "This Month" | "This Year";
+type Period = "Day" | "Week" | "Month" | "Year";
 
-const periods: Period[] = ["Today", "Yesterday", "This Week", "This Month", "This Year"];
+const periods: Period[] = ["Day", "Week", "Month", "Year"];
 
 function toDateKey(date: Date) {
   const year = date.getFullYear();
@@ -22,7 +24,9 @@ function toDateKey(date: Date) {
 export default function SessionLog() {
   const { colors, name: themeName } = useAppTheme();
   const { logs, sessionTypes, addLog } = useAppData();
-  const [period, setPeriod] = useState<Period>("This Week");
+  const [period, setPeriod] = useState<Period>("Week");
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [selectedLog, setSelectedLog] = useState<SessionLogEntry | null>(null);
   const [periodModal, setPeriodModal] = useState(false);
   const manualSheetRef = useRef<BottomSheet>(null);
   const [typeId, setTypeId] = useState("work");
@@ -32,24 +36,23 @@ export default function SessionLog() {
   const [error, setError] = useState("");
 
   const visibleRows = useMemo(() => {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const yesterday = new Date(today);
-    yesterday.setDate(today.getDate() - 1);
+    const selected = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
+    const selectedKey = toDateKey(selected);
 
     return logs.filter((entry) => {
       const date = new Date(`${entry.date}T12:00:00`);
-      if (period === "Today") return entry.date === toDateKey(today);
-      if (period === "Yesterday") return entry.date === toDateKey(yesterday);
-      if (period === "This Year") return date.getFullYear() === today.getFullYear();
-      if (period === "This Month") {
-        return date.getFullYear() === today.getFullYear() && date.getMonth() === today.getMonth();
+      if (period === "Day") return entry.date === selectedKey;
+      if (period === "Year") return date.getFullYear() === selected.getFullYear();
+      if (period === "Month") {
+        return date.getFullYear() === selected.getFullYear() && date.getMonth() === selected.getMonth();
       }
-      const weekStart = new Date(today);
-      weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
-      return date >= weekStart && date <= today;
+      const weekStart = new Date(selected);
+      weekStart.setDate(selected.getDate() - ((selected.getDay() + 6) % 7));
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekStart.getDate() + 6);
+      return date >= weekStart && date <= weekEnd;
     });
-  }, [logs, period]);
+  }, [logs, period, selectedDate]);
 
   function saveManualLog() {
     const hours = Number(hoursText);
@@ -75,9 +78,11 @@ export default function SessionLog() {
 
   return (
     <View className="flex-1" style={{ backgroundColor: colors.surface }}>
+      {/* Log Screen - Shared app header and scrollable content */}
       <ScrollView>
         <AppHeader />
         <View className="px-5 pb-24">
+          {/* Log Screen - Session log title and period selector */}
           <View className="mb-4 flex-row items-center justify-between">
             <Text className="text-[28px] font-bold" style={{ color: colors.text }}>Session Log</Text>
             <Pressable
@@ -92,6 +97,19 @@ export default function SessionLog() {
             </Pressable>
           </View>
 
+          {/* Log Screen - Navigable period and date picker */}
+          <PeriodNavigator
+            period={period}
+            date={selectedDate}
+            containerColor={colors.container}
+            outlineColor={colors.outline}
+            textColor={colors.text}
+            mutedColor={colors.muted}
+            accentColor={accents.amber}
+            onChangeDate={setSelectedDate}
+          />
+
+          {/* Log Screen - Filtered session table */}
           <SessionLogTable
             rows={visibleRows}
             sessionTypes={sessionTypes}
@@ -100,10 +118,12 @@ export default function SessionLog() {
             outlineColor={colors.outline}
             textColor={colors.text}
             mutedColor={colors.muted}
+            onSelect={setSelectedLog}
           />
         </View>
       </ScrollView>
 
+      {/* Log Screen - Manual session floating action button */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Manually log a session"
@@ -114,6 +134,7 @@ export default function SessionLog() {
         <Plus size={28} color={themeName === "dark" ? "#2A1700" : "#FFFFFF"} />
       </Pressable>
 
+      {/* Log Screen - Period selection modal */}
       <Modal transparent visible={periodModal} animationType="fade" onRequestClose={() => setPeriodModal(false)}>
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setPeriodModal(false)}>
           <Pressable className="rounded-t-3xl px-5 pb-8 pt-5" style={{ backgroundColor: colors.surface }} onPress={(event) => event.stopPropagation()}>
@@ -136,6 +157,38 @@ export default function SessionLog() {
         </Pressable>
       </Modal>
 
+      {/* Log Screen - Opened session detail */}
+      <Modal transparent visible={selectedLog !== null} animationType="fade" onRequestClose={() => setSelectedLog(null)}>
+        <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setSelectedLog(null)}>
+          <Pressable className="rounded-t-3xl px-5 pb-8 pt-5" style={{ backgroundColor: colors.surface }} onPress={(event) => event.stopPropagation()}>
+            {selectedLog ? (
+              <>
+                <Text className="mb-4 text-xl font-bold" style={{ color: colors.text }}>Session Details</Text>
+                <View className="mb-3 flex-row justify-between">
+                  <Text className="text-sm" style={{ color: colors.muted }}>Type</Text>
+                  <Text className="text-sm font-semibold" style={{ color: colors.text }}>
+                    {sessionTypes.find((item) => item.id === selectedLog.typeId)?.name ?? "Other"}
+                  </Text>
+                </View>
+                <View className="mb-3 flex-row justify-between">
+                  <Text className="text-sm" style={{ color: colors.muted }}>Date</Text>
+                  <Text className="text-sm" style={{ color: colors.text }}>{selectedLog.date}</Text>
+                </View>
+                <View className="mb-3 flex-row justify-between">
+                  <Text className="text-sm" style={{ color: colors.muted }}>Hours Done</Text>
+                  <Text className="text-sm font-semibold tabular-nums" style={{ color: colors.text }}>{selectedLog.hours.toFixed(2)}h</Text>
+                </View>
+                <Text className="mb-2 text-sm" style={{ color: colors.muted }}>Notes</Text>
+                <View className="min-h-[72px] rounded-xl border p-3" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
+                  <Text className="text-sm" style={{ color: colors.text }}>{selectedLog.note || "-"}</Text>
+                </View>
+              </>
+            ) : null}
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* Log Screen - Manual log bottom sheet */}
       <ManualLogSheet
         ref={manualSheetRef}
         sessionTypes={sessionTypes}

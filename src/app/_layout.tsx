@@ -12,11 +12,16 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
 } from "@expo-google-fonts/inter";
+import {
+  useFonts as useOutfitFonts,
+  Outfit_600SemiBold,
+} from "@expo-google-fonts/outfit";
 import "../global.css";
 import { ThemeProvider, useAppTheme } from "../theme/theme";
 import { AppDataProvider } from "../context/AppDataContext";
 
 function AppShell() {
+  // Root Layout - Theme and system UI synchronization
   const { name, colors } = useAppTheme();
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -24,12 +29,13 @@ function AppShell() {
     Inter_600SemiBold,
     Inter_700Bold,
   });
+  const [outfitLoaded] = useOutfitFonts({ Outfit_600SemiBold });
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.surface).catch(() => undefined);
   }, [colors.surface]);
 
-  if (!fontsLoaded) return null;
+  if (!fontsLoaded || !outfitLoaded) return null;
 
   return (
     <>

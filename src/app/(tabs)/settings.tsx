@@ -20,10 +20,11 @@ const durationLimits: Record<DurationName, { min: number; max: number; step: num
 };
 
 export default function Settings() {
-  const { name, colors, toggleTheme } = useAppTheme();
+  const { name, colors } = useAppTheme();
   const { sessionTypes, logs, addSessionType, removeSessionType } = useAppData();
   const durations = useAppStore((state) => state.durations);
   const setDuration = useAppStore((state) => state.setDuration);
+  const setTheme = useAppStore((state) => state.setTheme);
   const [typeModal, setTypeModal] = useState(false);
   const [typeName, setTypeName] = useState("");
   const [typeColor, setTypeColor] = useState(accents.study);
@@ -96,10 +97,13 @@ export default function Settings() {
 
   return (
     <ScrollView className="flex-1" style={{ backgroundColor: colors.surface }}>
+      {/* Settings Screen - Shared app header */}
       <AppHeader />
       <View className="px-5 pb-24">
+        {/* Settings Screen - Title */}
         <Text className="mb-4 text-[28px] font-bold" style={{ color: colors.text }}>Settings</Text>
 
+        {/* Settings Screen - Timer duration steppers */}
         <Text className="mb-2 px-1 text-xs" style={{ color: colors.muted }}>Timer Durations</Text>
         <View className="mb-5 overflow-hidden rounded-2xl border" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
           {(Object.keys(durations) as DurationName[]).map((label) => (
@@ -116,6 +120,7 @@ export default function Settings() {
           ))}
         </View>
 
+        {/* Settings Screen - Session type manager */}
         <View className="mb-2 flex-row justify-between px-1">
           <Text className="text-xs" style={{ color: colors.muted }}>Manage Types</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Add session type" onPress={() => setTypeModal(true)} className="h-11 justify-center">
@@ -136,6 +141,7 @@ export default function Settings() {
           ))}
         </View>
 
+        {/* Settings Screen - Preferences */}
         <Text className="mb-2 px-1 text-xs" style={{ color: colors.muted }}>Preferences</Text>
         <View className="mb-5 overflow-hidden rounded-2xl border" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
           {(Object.keys(preferences) as Preference[]).map((label) => (
@@ -149,22 +155,39 @@ export default function Settings() {
               onToggle={() => togglePreference(label)}
             />
           ))}
-          <SettingToggle
-            label="Dark Mode"
-            enabled={name === "dark"}
-            textColor={colors.text}
-            containerColor={colors.container}
-            outlineColor={colors.outline}
-            onToggle={toggleTheme}
-          />
+          <View className="h-16 flex-row items-center justify-between px-4">
+            <Text className="text-sm" style={{ color: colors.text }}>Appearance</Text>
+            <View className="h-11 w-[152px] flex-row rounded-full border p-1" style={{ borderColor: colors.outline, backgroundColor: colors.elevated }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: name === "light" }}
+                onPress={() => setTheme("light")}
+                className="flex-1 items-center justify-center rounded-full"
+                style={name === "light" ? { backgroundColor: colors.container } : undefined}
+              >
+                <Text className="text-xs font-semibold" style={{ color: name === "light" ? accents.amber : colors.muted }}>Light</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: name === "dark" }}
+                onPress={() => setTheme("dark")}
+                className="flex-1 items-center justify-center rounded-full"
+                style={name === "dark" ? { backgroundColor: colors.container } : undefined}
+              >
+                <Text className="text-xs font-semibold" style={{ color: name === "dark" ? accents.amber : colors.muted }}>Dark</Text>
+              </Pressable>
+            </View>
+          </View>
         </View>
 
+        {/* Settings Screen - CSV export */}
         <Pressable accessibilityRole="button" accessibilityLabel="Export session log as CSV" onPress={() => void exportCsv()} className="h-12 flex-row items-center justify-center rounded-2xl border" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
           <Download size={20} color={colors.text} />
           <Text className="ml-2 text-sm font-semibold" style={{ color: colors.text }}>Export Log (CSV)</Text>
         </Pressable>
       </View>
 
+      {/* Settings Screen - Add session type modal */}
       <Modal transparent visible={typeModal} animationType="fade" onRequestClose={() => setTypeModal(false)}>
         <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setTypeModal(false)}>
           <Pressable className="rounded-t-3xl px-5 pb-8 pt-5" style={{ backgroundColor: colors.surface }} onPress={(event) => event.stopPropagation()}>

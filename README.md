@@ -25,9 +25,6 @@ Timer sessions and custom session types are stored locally with AsyncStorage and
 - Gorhom Bottom Sheet and Shopify Flash List
 - Expo Notifications, Keep Awake, Haptics, FileSystem, and Sharing
 
-## Session Notes
-
-Notes describe the work completed during a timer or manually logged session. They remain part of the session entry and can be used to identify the result later in Session Log. Timer notes are limited to 500 characters and manual entries accept a date, session type, hours, and note.
 
 ## Run
 
