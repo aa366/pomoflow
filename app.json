@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Pomoflow",
-    "slug": "Pomoflow",
+    "name": "Wenut",
+    "slug": "wenut",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "pomoflow",
+    "scheme": "wenut",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"

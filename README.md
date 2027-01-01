@@ -1,6 +1,6 @@
-# Pomoflow
+# Wenut
 
-Pomoflow is a mobile-first Pomodoro timer built with Expo and React Native.
+Wenut is a mobile-first Pomodoro timer and focus tracker built with Expo and React Native.
 
 ## Timer
 

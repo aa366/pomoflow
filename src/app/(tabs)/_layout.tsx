@@ -1,34 +1,36 @@
 import { Tabs } from 'expo-router';
-import { ChartNoAxesCombined, Settings, Timer } from "lucide-react-native";
+import { ChartNoAxesCombined, Settings, Timer, List } from "lucide-react-native";
+import { useAppTheme } from "../../theme/theme";
 
 export default function Layout() {
+    const { colors, name } = useAppTheme();
     return (
         <Tabs
             initialRouteName='timer'
             screenOptions={{
                 headerShown: false,
-                tabBarShowLabel: false,
+                tabBarActiveTintColor: name === "dark" ? "#F59E0B" : "#B45309",
+                tabBarInactiveTintColor: colors.muted,
                 tabBarStyle: {
                     height: 60,
                     margin: 0,
                     padding: 0,
-                    display: "flex",
                     paddingTop: 10,
-                    // position: "absolute",
-
+                    backgroundColor: colors.container,
+                    borderTopColor: colors.outline,
                 }
             }} >
-
-            {/* <Tabs.Screen name='Records'
-                options={{
-                    tabBarIcon: ({ color }) => <Archive size={32} color={color} />
-                }} /> */}
             <Tabs.Screen name='timer'
                 options={{
                     tabBarIcon: ({ color }) => <Timer size={32} color={color} />
                 }}
             />
-            <Tabs.Screen name='statics'
+            <Tabs.Screen name='log'
+                options={{
+                    tabBarIcon: ({ color }) => <List size={32} color={color} />
+                }}
+            />
+            <Tabs.Screen name='statistics'
                 options={{
                     tabBarIcon: ({ color }) => <ChartNoAxesCombined size={32} color={color} />
                 }} />

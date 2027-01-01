@@ -1,6 +1,6 @@
 # Agent Guidance
 
-This repository is a mobile-first Expo application named **Pomoflow**. React Native and Expo/Expo Router conventions take priority over web assumptions.
+This repository is a mobile-first Expo application named **Wenut**. React Native and Expo/Expo Router conventions take priority over web assumptions.
 
 ## Current implementation
 
@@ -10,7 +10,7 @@ This repository is a mobile-first Expo application named **Pomoflow**. React Nat
 - TypeScript with strict mode
 - `lucide-react-native` for icons
 - `react-native-gifted-charts` for chart primitives
-- Three tab screens: Timer, Statistics, and Settings
+- Four tab screens: Timer, Log, Statistics, and Settings
 - The Timer screen currently owns session selection, countdown state, custom session creation, and the progress chart
 - Sessions and custom session durations are currently in React state and are not persisted
 - `src/lib/time.ts` contains date/time formatting helpers
@@ -38,10 +38,14 @@ src/
     (tabs)/             Bottom-tab routes
       _layout.tsx
       timer.tsx
-      statics.tsx       Current route name; rename only with a matching navigation update
+      log.tsx
+      statistics.tsx
       settings.tsx
   components/           Reusable UI; create feature folders when components grow
     timer/              Timer-specific reusable components
+    statistics/         Statistics cards and charts
+    log/                Session-log table components
+    settings/           Duration and preference controls
     ui/                 Shared buttons, cards, controls, sheets, and headers
   lib/                  Pure helpers and integrations without route ownership
   global.css            Tailwind/NativeWind directives
