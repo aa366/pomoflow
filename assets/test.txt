@@ -1,8 +1,14 @@
-1- no sound when the app finishes timer 
-2- after finishes session or a custom session it does not appear in log and the app 
-3- after session end it does not count the  time until user close it 
-4- notes dialog is broken 
-5- notification bar and reminder does not work i want the timer to be count in notifications and have pause and close button  
-6- when close the app completely from background it should shut the timer 
-7- make in setting back up and export for the app 
-
+1- custom session get deleted after closing the app 
+2- color bars in new type does not move 
+3- note content dialog not work as expected need to be in the top of middle of screen 
+4- log record have a part in mobile main touchable buttons as back ,home . it need to be somewhat higher 
+5- auto-start breaks does not work 
+6- keep screen awake does not work 
+7- when close the app it does not work in the background   
+8- notification timer does not count 
+9- when time end and app in background it does not count session 
+10- make app work in background until user close it 
+11 - when being in the app and timer finishes it stop at 0 but I want it start counting in - 
+12 when being out of the app and timer finishes and open the app it showed counted - but freeze when user open the app 
+13- add time that extra from user lateness for session 
+14 - if there session done check if there a session in same day and type and add them up instead of making new record 
