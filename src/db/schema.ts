@@ -39,7 +39,7 @@ export function initializeDatabase() {
   const seed = database.getFirstSync<{ value: string }>(
     "SELECT value FROM app_meta WHERE key = 'seed_version'",
   );
-  if (seed?.value !== "3") {
+  if (seed?.value !== "4") {
     database.execSync(`
       DELETE FROM sessions;
       DELETE FROM session_types;
@@ -60,65 +60,8 @@ export function initializeDatabase() {
       );
     }
 
-    const typeNames = ["focus", "study", "coding", "reading", "rest"];
-    const notes = [
-      "Cleared inbox and planned the next tasks",
-      "Reviewed project notes and set priorities",
-      "Completed a focused implementation block",
-      "Read a chapter and captured key takeaways",
-      "Walked away from the screen for a short reset",
-      "Finished documentation and a code review",
-      "Practiced a skill with a small exercise",
-      "Cleaned up the workspace and notes",
-    ];
-    const start = new Date(2025, 5, 1);
-    const end = new Date();
-    let seedIndex = 0;
-    for (let cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
-      const day = cursor.getDay();
-      const month = cursor.getMonth();
-      const pattern = (seedIndex * 7 + month * 3 + day) % 17;
-      if (pattern === 0 || pattern === 9) {
-        seedIndex += 1;
-        continue;
-      }
-
-      const countToday = pattern % 5 === 1 ? 3 : pattern % 3 === 0 ? 2 : 1;
-      for (let sessionIndex = 0; sessionIndex < countToday; sessionIndex += 1) {
-        const isRest = pattern % 7 === 2 && sessionIndex === countToday - 1;
-        const typeId = isRest
-          ? "rest"
-          : typeNames[(seedIndex + sessionIndex) % (typeNames.length - 1)];
-        const baseMinutes = typeId === "rest"
-          ? 10 + ((seedIndex + sessionIndex) % 20)
-          : 25 + ((seedIndex * 5 + sessionIndex * 15) % 76);
-        const seconds = baseMinutes * 60;
-        const dateKey = [
-          cursor.getFullYear(),
-          `${cursor.getMonth() + 1}`.padStart(2, "0"),
-          `${cursor.getDate()}`.padStart(2, "0"),
-        ].join("-");
-        const note = notes[(seedIndex + sessionIndex) % notes.length];
-        database.runSync(
-          `INSERT INTO sessions
-            (id, type_id, mode, date_key, planned_seconds, actual_seconds, completed, note, source)
-           VALUES (?, ?, ?, ?, ?, ?, 1, ?, 'manual')`,
-          [
-            `seed-${dateKey}-${sessionIndex}`,
-            typeId,
-            typeId === "rest" ? "rest" : "focus",
-            dateKey,
-            seconds,
-            seconds,
-            note,
-          ],
-        );
-      }
-      seedIndex += 1;
-    }
-
     database.runSync(
-      "INSERT OR REPLACE INTO app_meta (key, value) VALUES ('seed_version', '3')",
+      "INSERT OR REPLACE INTO app_meta (key, value) VALUES ('seed_version', '4')",
     );
   }
 }
