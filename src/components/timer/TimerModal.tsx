@@ -1,10 +1,11 @@
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useState } from "react";
 import { Trash2 } from "lucide-react-native";
 import type { TimerSession } from "../../types/timer";
 import type { SessionType } from "../../types/app";
 import { accents } from "../../theme/theme";
 import { ColorPicker } from "../ui/ColorPicker";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
 
 type TimerModalProps = {
   mode: "closed" | "sessions" | "create";
@@ -38,18 +39,12 @@ export function TimerModal(props: TimerModalProps) {
   const [typeError, setTypeError] = useState("");
   const [typeColor, setTypeColor] = useState(accents.study);
   const [colorPickerRevision, setColorPickerRevision] = useState(0);
+  const [sessionToDelete, setSessionToDelete] = useState<TimerSession | null>(null);
 
   if (props.mode === "closed") return null;
 
   function confirmDelete(session: TimerSession) {
-    Alert.alert(
-      "Delete session",
-      `Delete "${session.name}"? This cannot be undone.`,
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: "Delete", style: "destructive", onPress: () => props.onDelete(session) },
-      ],
-    );
+    setSessionToDelete(session);
   }
 
   function saveType() {
@@ -233,6 +228,21 @@ export function TimerModal(props: TimerModalProps) {
         </Pressable>
       </Pressable>
       </KeyboardAvoidingView>
+      <ConfirmDialog
+        visible={sessionToDelete !== null}
+        title="Delete session"
+        message={sessionToDelete ? `Delete "${sessionToDelete.name}"? This cannot be undone.` : ""}
+        surfaceColor={props.surfaceColor}
+        containerColor={props.containerColor}
+        outlineColor={props.outlineColor}
+        textColor={props.textColor}
+        mutedColor={props.mutedColor}
+        onCancel={() => setSessionToDelete(null)}
+        onConfirm={() => {
+          if (sessionToDelete) props.onDelete(sessionToDelete);
+          setSessionToDelete(null);
+        }}
+      />
     </Modal>
   );
 }

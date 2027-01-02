@@ -9,6 +9,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { useAppStore } from "../../store/appStore";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { ColorPicker } from "../../components/ui/ColorPicker";
 
 type Preference = "Notifications" | "Keep Screen Awake" | "Auto-start Breaks";
@@ -29,6 +30,7 @@ export default function Settings() {
   const [typeName, setTypeName] = useState("");
   const [typeColor, setTypeColor] = useState(accents.study);
   const [typeError, setTypeError] = useState("");
+  const [typeToDelete, setTypeToDelete] = useState<{ id: string; name: string } | null>(null);
   const [colorPickerRevision, setColorPickerRevision] = useState(0);
   const [preferences, setPreferences] = useState<Record<Preference, boolean>>({
     Notifications: true,
@@ -149,14 +151,7 @@ export default function Settings() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Delete ${item.name}`}
-                  onPress={() => Alert.alert(
-                    "Delete session type",
-                    `Delete "${item.name}"? Existing sessions will move to General.`,
-                    [
-                      { text: "Cancel", style: "cancel" },
-                      { text: "Delete", style: "destructive", onPress: () => removeSessionType(item.id) },
-                    ],
-                  )}
+                  onPress={() => setTypeToDelete({ id: item.id, name: item.name })}
                   className="h-11 w-11 items-center justify-center"
                 >
                   <Trash2 size={18} color="#F87171" />
@@ -262,6 +257,21 @@ export default function Settings() {
         </Pressable>
         </KeyboardAvoidingView>
       </Modal>
+      <ConfirmDialog
+        visible={typeToDelete !== null}
+        title="Delete session type"
+        message={typeToDelete ? `Delete "${typeToDelete.name}"? Existing sessions will move to General.` : ""}
+        surfaceColor={colors.surface}
+        containerColor={colors.container}
+        outlineColor={colors.outline}
+        textColor={colors.text}
+        mutedColor={colors.muted}
+        onCancel={() => setTypeToDelete(null)}
+        onConfirm={() => {
+          if (typeToDelete) removeSessionType(typeToDelete.id);
+          setTypeToDelete(null);
+        }}
+      />
     </ScrollView>
     </KeyboardAvoidingView>
   );

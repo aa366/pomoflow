@@ -1,12 +1,13 @@
 import { useMemo, useRef, useState } from "react";
 import BottomSheet from "@gorhom/bottom-sheet";
 import { CalendarDays, Combine, Plus, Trash2 } from "lucide-react-native";
-import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SessionLogTable } from "../../components/log/SessionLogTable";
 import { useAppData } from "../../context/AppDataContext";
 import { accents, useAppTheme } from "../../theme/theme";
 import { ManualLogSheet } from "../../components/log/ManualLogSheet";
 import { PeriodNavigator } from "../../components/ui/PeriodNavigator";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import type { SessionLogEntry } from "../../types/log";
 
 type Period = "Day" | "Week" | "Month" | "Year";
@@ -35,6 +36,7 @@ export default function SessionLog() {
   const [manualDate, setManualDate] = useState(new Date());
   const [error, setError] = useState("");
   const [combineByDay, setCombineByDay] = useState(false);
+  const [logToDelete, setLogToDelete] = useState<SessionLogEntry | null>(null);
 
   const visibleRows = useMemo(() => {
     const selected = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate());
@@ -234,24 +236,7 @@ export default function SessionLog() {
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => {
-                    const logId = selectedLog.id;
-                    Alert.alert(
-                      "Delete log",
-                      "Delete this session log? This cannot be undone.",
-                      [
-                        { text: "Cancel", style: "cancel" },
-                        {
-                          text: "Delete",
-                          style: "destructive",
-                          onPress: () => {
-                            removeLog(logId);
-                            setSelectedLog(null);
-                          },
-                        },
-                      ],
-                    );
-                  }}
+                  onPress={() => setLogToDelete(selectedLog)}
                   className="mt-4 h-12 flex-row items-center justify-center rounded-xl border"
                   style={{ borderColor: "#F87171" }}
                 >
@@ -263,6 +248,23 @@ export default function SessionLog() {
           </Pressable>
         </Pressable>
       </Modal>
+
+      <ConfirmDialog
+        visible={logToDelete !== null}
+        title="Delete log"
+        message="Delete this session log? This cannot be undone."
+        surfaceColor={colors.surface}
+        containerColor={colors.container}
+        outlineColor={colors.outline}
+        textColor={colors.text}
+        mutedColor={colors.muted}
+        onCancel={() => setLogToDelete(null)}
+        onConfirm={() => {
+          if (logToDelete) removeLog(logToDelete.id);
+          setLogToDelete(null);
+          setSelectedLog(null);
+        }}
+      />
 
       {/* Log Screen - Manual log bottom sheet */}
       <ManualLogSheet
