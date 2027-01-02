@@ -4,40 +4,67 @@ import { createJSONStorage, persist } from "zustand/middleware";
 
 type TimerStatus = "idle" | "running" | "paused";
 
+export type TimerCompletion = {
+  id: string;
+  typeId: string;
+  mode: "focus" | "rest";
+  seconds: number;
+  note: string;
+};
+
 type TimerState = {
   selectedSessionId: string;
   remainingSeconds: number;
   endTimestamp: number | null;
   status: TimerStatus;
   draftNote: string;
-  setSelectedSession: (id: string, durationSeconds: number) => void;
+  plannedSeconds: number;
+  activeTypeId: string;
+  completion: TimerCompletion | null;
+  completionRecorded: boolean;
+  setSelectedSession: (id: string, durationSeconds: number, isBreak?: boolean) => void;
   start: (durationSeconds: number) => void;
   pause: () => void;
   reset: (durationSeconds: number) => void;
   reconcile: () => void;
   setDraftNote: (note: string) => void;
+  setActiveType: (typeId: string) => void;
+  consumeCompletion: () => TimerCompletion | null;
+  abortOnColdStart: (durationSeconds: number) => void;
 };
 
 export const useTimerStore = create<TimerState>()(
   persist(
     (set, get) => ({
+      // Timer state
       selectedSessionId: "focus",
       remainingSeconds: 25 * 60,
       endTimestamp: null,
       status: "idle",
       draftNote: "",
-      setSelectedSession: (selectedSessionId, durationSeconds) => set({
+      plannedSeconds: 25 * 60,
+      activeTypeId: "general",
+      completion: null,
+      completionRecorded: false,
+      // Session selection
+      setSelectedSession: (selectedSessionId, durationSeconds, isBreak = false) => set({
         selectedSessionId,
         remainingSeconds: durationSeconds,
         endTimestamp: null,
         status: "idle",
+        plannedSeconds: durationSeconds,
+        activeTypeId: isBreak ? "rest" : "general",
+        completion: null,
+        completionRecorded: false,
       }),
+      // Timer controls
       start: (durationSeconds) => {
         const remaining = get().remainingSeconds || durationSeconds;
         set({
           status: "running",
           endTimestamp: Date.now() + remaining * 1000,
           remainingSeconds: remaining,
+          plannedSeconds: remaining > 0 ? get().plannedSeconds || durationSeconds : durationSeconds,
         });
       },
       pause: () => {
@@ -51,18 +78,58 @@ export const useTimerStore = create<TimerState>()(
         status: "idle",
         endTimestamp: null,
         remainingSeconds: durationSeconds,
+        plannedSeconds: durationSeconds,
+        completion: null,
+        completionRecorded: false,
       }),
+      // Deadline reconciliation
       reconcile: () => {
         const { status, endTimestamp } = get();
         if (status !== "running" || !endTimestamp) return;
-        const remaining = Math.max(0, Math.ceil((endTimestamp - Date.now()) / 1000));
+        const remaining = Math.ceil((endTimestamp - Date.now()) / 1000);
+        if (remaining <= 0) {
+          const state = get();
+          if (!state.completionRecorded) {
+            set({
+              remainingSeconds: remaining,
+              status: "running",
+              completion: state.completion ?? {
+                id: `timer-${Date.now()}`,
+                typeId: state.activeTypeId,
+                mode: state.selectedSessionId.includes("break") || state.activeTypeId === "rest" ? "rest" : "focus",
+                seconds: state.plannedSeconds,
+                note: state.draftNote,
+              },
+              completionRecorded: true,
+            });
+            return;
+          }
+          set({
+            remainingSeconds: remaining,
+            status: "running",
+          });
+          return;
+        }
         set({
           remainingSeconds: remaining,
-          status: remaining === 0 ? "idle" : "running",
-          endTimestamp: remaining === 0 ? null : endTimestamp,
+          status: "running",
+          endTimestamp,
         });
       },
       setDraftNote: (draftNote) => set({ draftNote }),
+      setActiveType: (activeTypeId) => set({ activeTypeId }),
+      consumeCompletion: () => {
+        const completion = get().completion;
+        if (completion) set({ completion: null });
+        return completion;
+      },
+      abortOnColdStart: (durationSeconds) => set({
+        status: "idle",
+        endTimestamp: null,
+        remainingSeconds: durationSeconds,
+        plannedSeconds: durationSeconds,
+        completion: null,
+      }),
     }),
     {
       name: "wenut-active-timer",

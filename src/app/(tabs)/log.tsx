@@ -230,6 +230,12 @@ export default function SessionLog() {
                   <Text className="text-sm" style={{ color: colors.muted }}>Hours Done</Text>
                   <Text className="text-sm font-semibold tabular-nums" style={{ color: colors.text }}>{selectedLog.hours.toFixed(2)}h</Text>
                 </View>
+                <View className="mb-3 flex-row justify-between">
+                  <Text className="text-sm" style={{ color: colors.muted }}>Source</Text>
+                  <Text className="text-sm font-semibold" style={{ color: accents.amber }}>
+                    {selectedLog.source === "timer" ? "Timer" : selectedLog.source === "manual" ? "Manual" : "Unknown"}
+                  </Text>
+                </View>
                 <Text className="mb-2 text-sm" style={{ color: colors.muted }}>Notes</Text>
                 <View className="min-h-[72px] rounded-xl border p-3" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
                   <Text className="text-sm" style={{ color: colors.text }}>{selectedLog.note || "-"}</Text>

@@ -11,6 +11,8 @@ import * as Sharing from "expo-sharing";
 import { useAppStore } from "../../store/appStore";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { ColorPicker } from "../../components/ui/ColorPicker";
+import * as DocumentPicker from "expo-document-picker";
+import { Link } from "expo-router";
 
 type Preference = "Notifications" | "Keep Screen Awake" | "Auto-start Breaks";
 
@@ -22,10 +24,12 @@ const durationLimits: Record<DurationName, { min: number; max: number; step: num
 
 export default function Settings() {
   const { name, colors } = useAppTheme();
-  const { managedTypes, logs, addSessionType, removeSessionType } = useAppData();
+  const { managedTypes, logs, addSessionType, addLog, removeSessionType } = useAppData();
   const durations = useAppStore((state) => state.durations);
   const setDuration = useAppStore((state) => state.setDuration);
   const setTheme = useAppStore((state) => state.setTheme);
+  const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
+  const setNotificationsEnabled = useAppStore((state) => state.setNotificationsEnabled);
   const [typeModal, setTypeModal] = useState(false);
   const [typeName, setTypeName] = useState("");
   const [typeColor, setTypeColor] = useState(accents.study);
@@ -33,7 +37,7 @@ export default function Settings() {
   const [typeToDelete, setTypeToDelete] = useState<{ id: string; name: string } | null>(null);
   const [colorPickerRevision, setColorPickerRevision] = useState(0);
   const [preferences, setPreferences] = useState<Record<Preference, boolean>>({
-    Notifications: true,
+    Notifications: notificationsEnabled,
     "Keep Screen Awake": true,
     "Auto-start Breaks": false,
   });
@@ -46,6 +50,7 @@ export default function Settings() {
   function togglePreference(label: Preference) {
     setPreferences((current) => {
       const next = !current[label];
+      if (label === "Notifications") setNotificationsEnabled(next);
       if (label === "Keep Screen Awake") {
         if (next) void activateKeepAwakeAsync("wenut");
         else deactivateKeepAwake("wenut");
@@ -73,6 +78,77 @@ export default function Settings() {
       });
     } catch {
       Alert.alert("Export failed", "Wenut could not create the CSV file.");
+    }
+  }
+
+  async function exportBackup() {
+    try {
+      const backup = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        preferences: {
+          theme: name,
+          durations,
+          notificationsEnabled,
+        },
+        sessionTypes: managedTypes,
+        logs,
+      };
+      const fileUri = `${FileSystem.cacheDirectory}wenut-backup.json`;
+      await FileSystem.writeAsStringAsync(fileUri, JSON.stringify(backup, null, 2), {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+      await Sharing.shareAsync(fileUri, {
+        mimeType: "application/json",
+        dialogTitle: "Export Wenut backup",
+        UTI: "public.json",
+      });
+    } catch {
+      Alert.alert("Backup failed", "Wenut could not create the backup file.");
+    }
+  }
+
+  async function importBackup() {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: "application/json",
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+      if (result.canceled) return;
+      const asset = result.assets?.[0];
+      if (!asset) return;
+      const text = await FileSystem.readAsStringAsync(asset.uri, {
+        encoding: FileSystem.EncodingType.UTF8,
+      });
+      const parsed: unknown = JSON.parse(text);
+      if (!parsed || typeof parsed !== "object") throw new Error("Invalid backup");
+      const backup = parsed as {
+        preferences?: {
+          theme?: "light" | "dark";
+          durations?: Partial<Record<DurationName, number>>;
+          notificationsEnabled?: boolean;
+        };
+        sessionTypes?: { id: string; name: string; color: string; isRest: boolean }[];
+        logs?: { id: string; date: string; typeId: string; hours: number; note: string }[];
+      };
+      if (backup.preferences?.theme) setTheme(backup.preferences.theme);
+      if (backup.preferences?.durations) {
+        (Object.keys(backup.preferences.durations) as DurationName[]).forEach((label) => {
+          const value = backup.preferences?.durations?.[label];
+          if (typeof value === "number") setDuration(label, value);
+        });
+      }
+      if (typeof backup.preferences?.notificationsEnabled === "boolean") {
+        setNotificationsEnabled(backup.preferences.notificationsEnabled);
+      }
+      backup.sessionTypes?.forEach((type) => {
+        if (type.id !== "general") addSessionType(type);
+      });
+      backup.logs?.forEach((entry) => addLog(entry));
+      Alert.alert("Backup restored", "Wenut restored the supported app data.");
+    } catch {
+      Alert.alert("Restore failed", "The selected file is not a valid Wenut backup.");
     }
   }
 
@@ -198,6 +274,29 @@ export default function Settings() {
               </Pressable>
             </View>
           </View>
+        </View>
+
+        {/* Settings Screen - Sound page */}
+        <Text className="mb-2 px-1 text-xs" style={{ color: colors.muted }}>Sound</Text>
+        <Link href="/sound" asChild>
+          <Pressable accessibilityRole="button" className="mb-5 h-14 flex-row items-center justify-between rounded-2xl border px-4" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
+            <View>
+              <Text className="text-sm" style={{ color: colors.text }}>Timer Completion Sound</Text>
+              <Text className="mt-1 text-xs" style={{ color: colors.muted }}>Choose built-in or local audio</Text>
+            </View>
+            <Text className="text-lg" style={{ color: accents.amber }}>›</Text>
+          </Pressable>
+        </Link>
+
+        {/* Settings Screen - Backup and restore */}
+        <Text className="mb-2 px-1 text-xs" style={{ color: colors.muted }}>Backup</Text>
+        <View className="mb-5 flex-row gap-3">
+          <Pressable accessibilityRole="button" onPress={() => void exportBackup()} className="h-12 flex-1 items-center justify-center rounded-2xl border" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
+            <Text className="text-sm font-semibold" style={{ color: colors.text }}>Export App</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => void importBackup()} className="h-12 flex-1 items-center justify-center rounded-2xl border" style={{ borderColor: colors.outline, backgroundColor: colors.container }}>
+            <Text className="text-sm font-semibold" style={{ color: colors.text }}>Restore Backup</Text>
+          </Pressable>
         </View>
 
         {/* Settings Screen - CSV export */}

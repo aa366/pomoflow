@@ -16,6 +16,7 @@ export default function Timer() {
   const { colors, name: themeName } = useAppTheme();
   const { sessionTypes, addSessionType } = useAppData();
   const timer = useTimer();
+  const setActiveTimerType = timer.setActiveType;
   const categories: SessionCategory[] = sessionTypes.map((type) => ({ name: type.name, color: type.color }));
   const [category, setCategory] = useState<SessionCategory>(categories[0]);
   const activeCategory = categories.find((item) => item.name === category.name) ?? categories[0];
@@ -38,6 +39,11 @@ export default function Timer() {
     }, 250);
     return () => clearTimeout(timeout);
   }, [noteModal]);
+
+  useEffect(() => {
+    const type = sessionTypes.find((item) => item.name === activeCategory?.name);
+    setActiveTimerType(type?.id ?? (timer.selected.isBreak ? "rest" : "general"));
+  }, [activeCategory?.name, sessionTypes, timer.selected.isBreak, setActiveTimerType]);
 
   const accent = timer.selected.isBreak ? accents.teal : accents.amber;
   const todayKey = format(new Date(), "yyyy-MM-dd");
@@ -154,6 +160,7 @@ export default function Timer() {
         <View className="mt-1 items-center">
           <TimerControls
             isRunning={timer.isRunning}
+            canReset={timer.secondsLeft <= 0}
             accent={accent}
             containerColor={colors.container}
             outlineColor={colors.outline}
@@ -230,10 +237,10 @@ export default function Timer() {
           className="flex-1"
           behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-          <Pressable className="flex-1 justify-end bg-black/50" onPress={() => setNoteModal(false)}>
+          <Pressable className="flex-1 items-center justify-center bg-black/50 px-5" onPress={() => setNoteModal(false)}>
             <Pressable
               accessibilityViewIsModal
-              className="rounded-t-3xl px-5 pb-8 pt-5"
+              className="w-full max-w-md rounded-2xl px-5 pb-5 pt-5"
               style={{ backgroundColor: colors.surface }}
               onPress={(event) => event.stopPropagation()}
             >

@@ -4,7 +4,7 @@ import type { SessionType } from "../types/app";
 import type { TimerSession } from "../types/timer";
 import { initializeDatabase } from "../db/schema";
 import { getSessionTypes, addSessionType as addDbSessionType, removeSessionType as removeDbSessionType } from "../db/repositories/sessionTypes";
-import { getSessions, addSession, removeSession } from "../db/repositories/sessions";
+import { getSessions, addSession, addTimerSession, removeSession } from "../db/repositories/sessions";
 import { useAppStore } from "../store/appStore";
 
 type AppDataContextValue = {
@@ -17,6 +17,17 @@ type AppDataContextValue = {
   addTimerSession: (session: TimerSession) => void;
   removeTimerSession: (id: string) => void;
   addLog: (entry: SessionLogEntry) => void;
+  addCompletedTimerSession: (params: {
+    id: string;
+    typeId: string;
+    mode: "focus" | "rest";
+    date: string;
+    startedAt: number;
+    endedAt: number;
+    plannedSeconds: number;
+    actualSeconds: number;
+    note: string;
+  }) => void;
   removeLog: (id: string) => void;
 };
 
@@ -64,6 +75,10 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     removeTimerSession: (id) => setCustomTimerSessions((current) => current.filter((item) => item.id !== id)),
     addLog: (entry) => {
       addSession(entry);
+      setLogs(getSessions());
+    },
+    addCompletedTimerSession: (params) => {
+      addTimerSession(params);
       setLogs(getSessions());
     },
     removeLog: (id) => {

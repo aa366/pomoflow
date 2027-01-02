@@ -23,6 +23,9 @@ import {
 import "../global.css";
 import { ThemeProvider, useAppTheme } from "../theme/theme";
 import { AppDataProvider } from "../context/AppDataContext";
+import { setupNotifications } from "../lib/notifications";
+import { useTimerStore } from "../store/timerStore";
+import { useAppStore } from "../store/appStore";
 
 function AppShell() {
   // Root Layout - Theme and system UI synchronization
@@ -39,6 +42,23 @@ function AppShell() {
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.surface).catch(() => undefined);
   }, [colors.surface]);
+
+  useEffect(() => {
+    void setupNotifications();
+
+    const abortPersistedTimer = () => {
+      const timerState = useTimerStore.getState();
+      const durations = useAppStore.getState().durations;
+      const duration = timerState.selectedSessionId === "short-break"
+        ? durations["Short Break"] * 60
+        : timerState.selectedSessionId === "long-break"
+          ? durations["Long Break"] * 60
+          : durations.Focus * 60;
+      timerState.abortOnColdStart(duration);
+    };
+    if (useTimerStore.persist.hasHydrated()) abortPersistedTimer();
+    else useTimerStore.persist.onFinishHydration(abortPersistedTimer);
+  }, []);
 
   if (!fontsLoaded || !outfitLoaded || !archivoLoaded) return null;
 

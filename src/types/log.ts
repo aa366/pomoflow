@@ -4,4 +4,5 @@ export type SessionLogEntry = {
   typeId: string;
   hours: number;
   note: string;
+  source?: "timer" | "manual";
 };

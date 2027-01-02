@@ -4,6 +4,7 @@ import * as Haptics from "expo-haptics";
 
 type TimerControlsProps = {
   isRunning: boolean;
+  canReset: boolean;
   accent: string;
   containerColor: string;
   outlineColor: string;
@@ -16,6 +17,7 @@ type TimerControlsProps = {
 
 export function TimerControls({
   isRunning,
+  canReset,
   accent,
   containerColor,
   outlineColor,
@@ -30,8 +32,10 @@ export function TimerControls({
       <Pressable accessibilityRole="button" accessibilityLabel="Reset timer" onPress={() => { void Haptics.selectionAsync(); onReset(); }} className="h-12 w-12 items-center justify-center rounded-full border" style={{ borderColor: outlineColor, backgroundColor: containerColor }}>
         <RotateCcw size={20} color={mutedColor} />
       </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel={isRunning ? "Pause timer" : "Start timer"} onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); onToggle(); }} className="h-[68px] w-[68px] items-center justify-center rounded-full" style={{ backgroundColor: accent }}>
-        {isRunning
+      <Pressable accessibilityRole="button" accessibilityLabel={canReset ? "Reset completed timer" : isRunning ? "Pause timer" : "Start timer"} onPress={() => { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); onToggle(); }} className="h-[68px] w-[68px] items-center justify-center rounded-full" style={{ backgroundColor: accent }}>
+        {canReset
+          ? <RotateCcw size={32} color={onAccentText} />
+          : isRunning
           ? <Pause size={32} color={onAccentText} fill={onAccentText} />
           : <Play size={32} color={onAccentText} fill={onAccentText} />}
       </Pressable>

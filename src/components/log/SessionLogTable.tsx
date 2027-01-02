@@ -56,7 +56,14 @@ export function SessionLogTable(props: SessionLogTableProps) {
             <Text className="w-[36px] text-xs" style={{ color: props.textColor }}>{formatDay(row.date)}</Text>
             <Text className="w-[52px] text-xs tabular-nums" style={{ color: props.textColor }}>{formatDate(row.date)}</Text>
             <Text className="w-[62px] text-right text-xs tabular-nums" style={{ color: props.textColor }}>{row.hours.toFixed(1)}h</Text>
-            <Text className="ml-3 flex-1 text-xs" numberOfLines={1} ellipsizeMode="tail" style={{ color: props.mutedColor }}>{row.note}</Text>
+            <View className="ml-3 flex-1">
+              {row.source ? (
+                <Text className="mb-1 text-[10px]" style={{ color: row.source === "timer" ? accents.amber : props.mutedColor }}>
+                  {row.source === "timer" ? "Timer" : "Manual"}
+                </Text>
+              ) : null}
+              <Text className="text-xs" numberOfLines={1} ellipsizeMode="tail" style={{ color: props.mutedColor }}>{row.note}</Text>
+            </View>
           </Pressable>
         );
       })}
