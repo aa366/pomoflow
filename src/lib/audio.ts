@@ -1,4 +1,4 @@
-import type { AudioSource } from "expo-audio";
+import { createAudioPlayer, setAudioModeAsync, type AudioSource } from "expo-audio";
 
 type ExpoAudioPlayer = {
   loop: boolean;
@@ -20,7 +20,8 @@ function resolveSource(uri: string | null): AudioSource {
 
 export async function playCompletionSound(uri: string | null) {
   try {
-    const { createAudioPlayer, setAudioModeAsync } = await import("expo-audio");
+    // Configure audio once just before playback; avoid dynamically loading native
+    // audio code on the timer-completion render path.
     await setAudioModeAsync({
       playsInSilentMode: true,
       shouldPlayInBackground: true,

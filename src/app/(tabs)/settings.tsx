@@ -13,6 +13,9 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { ColorPicker } from "../../components/ui/ColorPicker";
 import * as DocumentPicker from "expo-document-picker";
 import { Link } from "expo-router";
+import { useTimerStore } from "../../store/timerStore";
+import { stopCompletionSound } from "../../lib/audio";
+import { dismissTimerNotification } from "../../lib/notifications";
 
 type Preference = "Notifications" | "Keep Screen Awake" | "Auto-start Breaks";
 
@@ -24,18 +27,21 @@ const durationLimits: Record<DurationName, { min: number; max: number; step: num
 
 export default function Settings() {
   const { name, colors } = useAppTheme();
-  const { managedTypes, logs, addSessionType, addLog, removeSessionType } = useAppData();
+  const { managedTypes, logs, addSessionType, addLog, removeSessionType, resetAppData } = useAppData();
   const durations = useAppStore((state) => state.durations);
   const setDuration = useAppStore((state) => state.setDuration);
   const setTheme = useAppStore((state) => state.setTheme);
   const notificationsEnabled = useAppStore((state) => state.notificationsEnabled);
   const setNotificationsEnabled = useAppStore((state) => state.setNotificationsEnabled);
+  const resetPreferences = useAppStore((state) => state.resetPreferences);
+  const resetTimer = useTimerStore((state) => state.resetTimer);
   const [typeModal, setTypeModal] = useState(false);
   const [typeName, setTypeName] = useState("");
   const [typeColor, setTypeColor] = useState(accents.study);
   const [typeError, setTypeError] = useState("");
   const [typeToDelete, setTypeToDelete] = useState<{ id: string; name: string } | null>(null);
   const [colorPickerRevision, setColorPickerRevision] = useState(0);
+  const [resetConfirmationVisible, setResetConfirmationVisible] = useState(false);
   const [preferences, setPreferences] = useState<Record<Preference, boolean>>({
     Notifications: notificationsEnabled,
     "Keep Screen Awake": true,
@@ -150,6 +156,28 @@ export default function Settings() {
     } catch {
       Alert.alert("Restore failed", "The selected file is not a valid Wenut backup.");
     }
+  }
+
+  async function resetAllAppData() {
+    // Stop active timer side effects before clearing persisted state and database records.
+    stopCompletionSound();
+    deactivateKeepAwake("wenut");
+    await dismissTimerNotification();
+    await Promise.all([
+      useAppStore.persist.clearStorage(),
+      useTimerStore.persist.clearStorage(),
+    ]);
+
+    resetAppData();
+    resetPreferences();
+    resetTimer();
+    setPreferences({
+      Notifications: true,
+      "Keep Screen Awake": true,
+      "Auto-start Breaks": false,
+    });
+    setResetConfirmationVisible(false);
+    Alert.alert("App reset", "Wenut restored its original timer, preferences, types, and empty log.");
   }
 
   function saveSessionType() {
@@ -304,6 +332,18 @@ export default function Settings() {
           <Download size={20} color={colors.text} />
           <Text className="ml-2 text-sm font-semibold" style={{ color: colors.text }}>Export Log (CSV)</Text>
         </Pressable>
+
+        {/* Settings Screen - Complete app reset */}
+        <Text className="mb-2 mt-5 px-1 text-xs" style={{ color: "#F87171" }}>Danger Zone</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Reset all app data"
+          onPress={() => setResetConfirmationVisible(true)}
+          className="h-12 items-center justify-center rounded-2xl border"
+          style={{ borderColor: "#F87171", backgroundColor: colors.container }}
+        >
+          <Text className="text-sm font-semibold" style={{ color: "#F87171" }}>Reset All App Data</Text>
+        </Pressable>
       </View>
 
       {/* Settings Screen - Add session type modal */}
@@ -370,6 +410,19 @@ export default function Settings() {
           if (typeToDelete) removeSessionType(typeToDelete.id);
           setTypeToDelete(null);
         }}
+      />
+      <ConfirmDialog
+        visible={resetConfirmationVisible}
+        title="Reset all app data"
+        message="This permanently deletes every session log, custom type, custom timer, and preference. This cannot be undone."
+        confirmLabel="Reset Everything"
+        surfaceColor={colors.surface}
+        containerColor={colors.container}
+        outlineColor={colors.outline}
+        textColor={colors.text}
+        mutedColor={colors.muted}
+        onCancel={() => setResetConfirmationVisible(false)}
+        onConfirm={() => void resetAllAppData()}
       />
     </ScrollView>
     </KeyboardAvoidingView>

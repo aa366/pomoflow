@@ -16,6 +16,7 @@ type AppState = {
   setDuration: (name: DurationName, value: number) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setTimerSound: (uri: string | null, name: string) => void;
+  resetPreferences: () => void;
 };
 
 export const useAppStore = create<AppState>()(
@@ -33,6 +34,13 @@ export const useAppStore = create<AppState>()(
       })),
       setNotificationsEnabled: (notificationsEnabled) => set({ notificationsEnabled }),
       setTimerSound: (timerSoundUri, timerSoundName) => set({ timerSoundUri, timerSoundName }),
+      resetPreferences: () => set({
+        theme: "dark",
+        durations: { Focus: 25, "Short Break": 5, "Long Break": 15 },
+        notificationsEnabled: true,
+        timerSoundUri: null,
+        timerSoundName: "Deep Bell",
+      }),
     }),
     {
       name: "wenut-app-preferences",

@@ -1,4 +1,4 @@
-import { AppState } from "react-native";
+import { AppState, InteractionManager } from "react-native";
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import type { TimerSession } from "../types/timer";
@@ -32,7 +32,7 @@ export function useTimer() {
   const [appState, setAppState] = useState(AppState.currentState);
   const selected = timerSessions.find((session) => session.id === selectedSessionId) ?? timerSessions[0];
 
-  // Timer reconciliation
+  // Reconcile once per second only while a countdown is actually running.
   useEffect(() => {
     if (status !== "running") return;
     const interval = setInterval(() => {
@@ -49,26 +49,30 @@ export function useTimer() {
     return () => subscription.remove();
   }, [reconcile]);
 
-  // Session completion
+  // Completion side effects run after UI interactions, so database and audio work cannot freeze the finished state.
   useEffect(() => {
     if (!completion) return;
     const completed = consumeCompletion();
     if (!completed) return;
-    const now = Date.now();
-    addCompletedTimerSession({
-      id: completed.id,
-      typeId: completed.typeId,
-      mode: completed.mode,
-      date: format(now, "yyyy-MM-dd"),
-      startedAt: now - completed.seconds * 1000,
-      endedAt: now,
-      plannedSeconds: completed.seconds,
-      actualSeconds: completed.seconds,
-      note: completed.note,
+    InteractionManager.runAfterInteractions(() => {
+      const now = Date.now();
+      addCompletedTimerSession({
+        id: completed.id,
+        typeId: completed.typeId,
+        mode: completed.mode,
+        date: format(now, "yyyy-MM-dd"),
+        startedAt: now - completed.seconds * 1000,
+        endedAt: now,
+        plannedSeconds: completed.seconds,
+        actualSeconds: completed.seconds,
+        note: completed.note,
+      });
+      void playCompletionSound(timerSoundUri);
+      if (notificationsEnabled) {
+        void sendTimerFinishedNotification(selected.name);
+      }
     });
-    void playCompletionSound(timerSoundUri);
-    void sendTimerFinishedNotification(selected.name);
-  }, [completion, consumeCompletion, addCompletedTimerSession, timerSoundUri, selected.name]);
+  }, [completion, consumeCompletion, addCompletedTimerSession, timerSoundUri, selected.name, notificationsEnabled]);
 
   // Background notification updates
   useEffect(() => {

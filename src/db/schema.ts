@@ -65,3 +65,13 @@ export function initializeDatabase() {
     );
   }
 }
+
+/** Removes app-generated records and restores the built-in session types. */
+export function resetDatabase() {
+  database.execSync(`
+    DELETE FROM sessions;
+    DELETE FROM session_types;
+    DELETE FROM app_meta;
+  `);
+  initializeDatabase();
+}

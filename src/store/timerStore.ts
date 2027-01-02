@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-type TimerStatus = "idle" | "running" | "paused";
+type TimerStatus = "idle" | "running" | "paused" | "finished";
 
 export type TimerCompletion = {
   id: string;
@@ -31,12 +31,13 @@ type TimerState = {
   setActiveType: (typeId: string) => void;
   consumeCompletion: () => TimerCompletion | null;
   abortOnColdStart: (durationSeconds: number) => void;
+  resetTimer: () => void;
 };
 
 export const useTimerStore = create<TimerState>()(
   persist(
     (set, get) => ({
-      // Timer state
+      // Persisted countdown state: the deadline is the source of truth.
       selectedSessionId: "focus",
       remainingSeconds: 25 * 60,
       endTimestamp: null,
@@ -46,7 +47,7 @@ export const useTimerStore = create<TimerState>()(
       activeTypeId: "general",
       completion: null,
       completionRecorded: false,
-      // Session selection
+      // Selecting a session stops the old countdown and prepares a fresh duration.
       setSelectedSession: (selectedSessionId, durationSeconds, isBreak = false) => set({
         selectedSessionId,
         remainingSeconds: durationSeconds,
@@ -57,7 +58,7 @@ export const useTimerStore = create<TimerState>()(
         completion: null,
         completionRecorded: false,
       }),
-      // Timer controls
+      // Starting uses the remaining duration and creates a wall-clock deadline.
       start: (durationSeconds) => {
         const remaining = get().remainingSeconds || durationSeconds;
         set({
@@ -82,7 +83,7 @@ export const useTimerStore = create<TimerState>()(
         completion: null,
         completionRecorded: false,
       }),
-      // Deadline reconciliation
+      // Reconcile against the deadline so background time and slow intervals stay accurate.
       reconcile: () => {
         const { status, endTimestamp } = get();
         if (status !== "running" || !endTimestamp) return;
@@ -92,7 +93,7 @@ export const useTimerStore = create<TimerState>()(
           if (!state.completionRecorded) {
             set({
               remainingSeconds: remaining,
-              status: "running",
+              status: "finished",
               completion: state.completion ?? {
                 id: `timer-${Date.now()}`,
                 typeId: state.activeTypeId,
@@ -106,7 +107,7 @@ export const useTimerStore = create<TimerState>()(
           }
           set({
             remainingSeconds: remaining,
-            status: "running",
+            status: "finished",
           });
           return;
         }
@@ -129,6 +130,18 @@ export const useTimerStore = create<TimerState>()(
         remainingSeconds: durationSeconds,
         plannedSeconds: durationSeconds,
         completion: null,
+        completionRecorded: false,
+      }),
+      resetTimer: () => set({
+        selectedSessionId: "focus",
+        remainingSeconds: 25 * 60,
+        endTimestamp: null,
+        status: "idle",
+        draftNote: "",
+        plannedSeconds: 25 * 60,
+        activeTypeId: "general",
+        completion: null,
+        completionRecorded: false,
       }),
     }),
     {

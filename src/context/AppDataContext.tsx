@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type { SessionLogEntry } from "../types/log";
 import type { SessionType } from "../types/app";
 import type { TimerSession } from "../types/timer";
-import { initializeDatabase } from "../db/schema";
+import { initializeDatabase, resetDatabase } from "../db/schema";
 import { getSessionTypes, addSessionType as addDbSessionType, removeSessionType as removeDbSessionType } from "../db/repositories/sessionTypes";
 import { getSessions, addSession, addTimerSession, removeSession } from "../db/repositories/sessions";
 import { useAppStore } from "../store/appStore";
@@ -29,6 +29,7 @@ type AppDataContextValue = {
     note: string;
   }) => void;
   removeLog: (id: string) => void;
+  resetAppData: () => void;
 };
 
 const AppDataContext = createContext<AppDataContextValue | null>(null);
@@ -83,6 +84,13 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     },
     removeLog: (id) => {
       removeSession(id);
+      setLogs(getSessions());
+    },
+    resetAppData: () => {
+      resetDatabase();
+      setCustomTimerSessions([]);
+      setSessionTypes(getSessionTypes());
+      setManagedTypes(getSessionTypes(true));
       setLogs(getSessions());
     },
   }), [sessionTypes, managedTypes, timerSessions, logs]);
