@@ -17,7 +17,7 @@ export default function Layout() {
                     <View className="ml-0">
                         <Text
                             className="text-xl"
-                            style={{ color: colors.text, fontFamily: "ArchivoBlack_400Regular" }}
+                            style={{ color: "#472A00", fontFamily: "ArchivoBlack_400Regular" }}
                         >
                             Wenut
                         </Text>

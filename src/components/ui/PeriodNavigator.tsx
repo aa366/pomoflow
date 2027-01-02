@@ -50,8 +50,15 @@ export function PeriodNavigator(props: PeriodNavigatorProps) {
     const next = new Date(props.date);
     if (props.period === "Day") next.setDate(next.getDate() + direction);
     if (props.period === "Week") next.setDate(next.getDate() + direction * 7);
-    if (props.period === "Month") next.setMonth(next.getMonth() + direction);
-    if (props.period === "Year") next.setFullYear(next.getFullYear() + direction);
+    if (props.period === "Month") {
+      next.setDate(1);
+      next.setMonth(next.getMonth() + direction);
+    }
+    if (props.period === "Year") {
+      next.setMonth(0);
+      next.setDate(1);
+      next.setFullYear(next.getFullYear() + direction);
+    }
     const today = new Date();
     if (next > today) return;
     props.onChangeDate(next);
